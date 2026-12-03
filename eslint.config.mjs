@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated static exports embedded by /design-vetting (temporary).
+    "public/design-vetting/snapshots/**",
   ]),
 ]);
 

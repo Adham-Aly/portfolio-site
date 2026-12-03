@@ -1,0 +1,616 @@
+<!doctype html>
+<!--
+  Design vetting viewer (temporary). Fills the screen with one static design
+  snapshot (public/design-vetting/snapshots/NN) and adds a single control: a
+  small dot at the bottom that expands into "previous · 1–10 · next".
+
+  URLs: /design-vetting/3/blog/some-post shows design 3 at /blog/some-post. The
+  address bar follows navigation inside the design, so any view can be shared,
+  and switching designs keeps the current page. next.config.ts rewrites those
+  URLs to this file. See scripts/design-vetting/README.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="only light" />
+    <title>Design vetting</title>
+    <style>
+      :root {
+        color-scheme: only light;
+        /* Replaced by the design's own page colour once it loads. */
+        --dv-page: #fcfcfa;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--dv-page);
+      }
+
+      /* The design fills what the safe area leaves, as it would on its own
+         (no design opts into viewport-fit=cover); the bands outside it, such
+         as a landscape notch or the home indicator, take its page colour. */
+      .dv-stage {
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+      }
+
+      .dv-stage iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: var(--dv-page);
+      }
+
+      /* ---- Switcher ---------------------------------------------------- */
+
+      .dv {
+        --ink: rgb(28 28 30);
+        --muted: rgb(28 28 30 / 0.56);
+        --hover: rgb(28 28 30 / 0.06);
+        --panel: rgb(255 255 255);
+        --edge: rgb(28 28 30 / 0.1);
+        --focus: rgb(28 28 30 / 0.9);
+        --cell: 28px;
+        --gap: 2px;
+        --pad: 4px;
+        --lift: 10px; /* panel and dot sit this far above the bottom edge */
+
+        position: fixed;
+        z-index: 1;
+        left: 50%;
+        bottom: env(safe-area-inset-bottom);
+        translate: -50% 0;
+        font:
+          500 12.5px/1 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      .dv button {
+        appearance: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .dv button:focus {
+        outline: none;
+      }
+
+      /* The dot: 6px to look at, 40 × 30px (48 × 44px on touch) to hit. Grey
+         with a white ring, so it reads on paper, on a dark figure, or on a
+         passing pixel star alike. */
+      .dv-dot {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 40px;
+        height: 30px;
+        padding-bottom: var(--lift) !important;
+        box-sizing: border-box;
+        transition:
+          opacity 120ms ease,
+          visibility 0s;
+      }
+
+      .dv-dot span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgb(28 28 30 / 0.42);
+        box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9);
+        transition:
+          background-color 150ms ease,
+          scale 150ms ease,
+          box-shadow 150ms ease;
+      }
+
+      @media (hover: hover) {
+        .dv-dot:hover span {
+          background: rgb(28 28 30 / 0.75);
+          scale: 1.35;
+        }
+
+        .dv-panel button:hover {
+          background: var(--hover);
+          color: var(--ink);
+        }
+
+        .dv-panel button[aria-checked="true"]:hover {
+          background: var(--ink);
+          color: var(--panel);
+        }
+      }
+
+      .dv-dot:focus-visible span {
+        background: rgb(28 28 30 / 0.8);
+        box-shadow:
+          0 0 0 2px rgb(255 255 255),
+          0 0 0 4px var(--focus);
+      }
+
+      .dv[data-open] .dv-dot {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 80ms ease,
+          visibility 0s 80ms;
+      }
+
+      /* Opaque on purpose: WebKit neither blurs nor cleanly composites a
+         translucent layer over iframe content. */
+      .dv-panel {
+        position: absolute;
+        left: 50%;
+        bottom: var(--lift);
+        display: grid;
+        grid-template-columns: repeat(12, var(--cell));
+        grid-auto-rows: var(--cell);
+        gap: var(--gap);
+        padding: var(--pad);
+        border-radius: calc(var(--cell) / 2 + var(--pad));
+        background: var(--panel);
+        box-shadow:
+          0 0 0 0.5px var(--edge),
+          0 1px 2px rgb(0 0 0 / 0.06),
+          0 8px 24px -6px rgb(0 0 0 / 0.16);
+        color: var(--muted);
+
+        opacity: 0;
+        visibility: hidden;
+        transform-origin: 50% 100%;
+        translate: -50% 3px;
+        scale: 0.94;
+        transition:
+          opacity 130ms ease,
+          translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s 180ms;
+      }
+
+      .dv[data-open] .dv-panel {
+        opacity: 1;
+        visibility: visible;
+        translate: -50% 0;
+        scale: 1;
+        transition-delay: 0s;
+      }
+
+      /* The numbers sit directly in the panel's grid. */
+      .dv-designs {
+        display: contents;
+      }
+
+      .dv-panel button {
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        transition:
+          background-color 100ms ease,
+          color 100ms ease;
+      }
+
+      .dv-panel button:active {
+        background: var(--hover);
+        color: var(--ink);
+      }
+
+      .dv-panel button:focus-visible {
+        box-shadow: 0 0 0 2px var(--focus);
+      }
+
+      .dv-panel button[aria-checked="true"] {
+        background: var(--ink);
+        color: var(--panel);
+      }
+
+      .dv-panel button[aria-checked="true"]:focus-visible {
+        box-shadow:
+          0 0 0 2px var(--panel),
+          0 0 0 4px var(--focus);
+      }
+
+      .dv-step svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* Phones: previous / next flank two rows of five, every target 40px. */
+      @media (max-width: 479px) {
+        .dv {
+          --cell: 40px;
+          --lift: 8px;
+          font-size: 15px;
+        }
+
+        .dv-panel {
+          grid-template-columns: repeat(7, var(--cell));
+          border-radius: 26px;
+        }
+
+        .dv-step {
+          grid-row: 1 / span 2;
+        }
+
+        .dv-step[data-step="1"] {
+          grid-column: 7;
+        }
+
+        .dv-step svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      /* Touch, wider screens: one row, 36px targets. */
+      @media (min-width: 480px) and (pointer: coarse) {
+        .dv {
+          --cell: 36px;
+          font-size: 14px;
+        }
+      }
+
+      @media (pointer: coarse) {
+        .dv-dot {
+          width: 48px;
+          height: 44px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dv *,
+        .dv *::before,
+        .dv *::after {
+          transition-duration: 0s !important;
+          transition-delay: 0s !important;
+        }
+
+        .dv-panel,
+        .dv[data-open] .dv-panel {
+          translate: -50% 0;
+          scale: 1;
+        }
+      }
+
+      .dv-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dv-stage"></div>
+
+    <div class="dv">
+      <button class="dv-dot" type="button" aria-expanded="false" aria-controls="dv-panel">
+        <span></span>
+      </button>
+      <div class="dv-panel" id="dv-panel" role="group" aria-label="Switch design">
+        <button class="dv-step" type="button" data-step="-1" aria-label="Previous design">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" /></svg>
+        </button>
+        <div class="dv-designs" role="radiogroup" aria-label="Design"></div>
+        <button class="dv-step" type="button" data-step="1" aria-label="Next design">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" /></svg>
+        </button>
+      </div>
+      <p class="dv-sr" aria-live="polite"></p>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const COUNT = 10; // design/01 … design/10
+        const VIEWER = "/design-vetting";
+        const SNAPSHOTS = `${VIEWER}/snapshots/`;
+
+        const stage = document.querySelector(".dv-stage");
+        const root = document.querySelector(".dv");
+        const dot = root.querySelector(".dv-dot");
+        const panel = root.querySelector(".dv-panel");
+        const group = root.querySelector(".dv-designs");
+        const live = root.querySelector(".dv-sr");
+
+        // ---- URLs ---------------------------------------------------------
+
+        const valid = (n) => Number.isInteger(n) && n >= 1 && n <= COUNT;
+        const pad = (n) => String(n).padStart(2, "0");
+        const suffix = (path) => (path === "/" ? "" : path);
+
+        /** /design-vetting/3/blog/post?x#y → { design: 3, path: "/blog/post", extra: "?x#y" } */
+        function parseViewerUrl(loc) {
+          const match = /^\/design-vetting\/(\d{1,2})(\/.*)?$/.exec(loc.pathname);
+          const design = match ? Number(match[1]) : 1;
+          return valid(design)
+            ? { design, path: (match && match[2]) || "/", extra: loc.search + loc.hash }
+            : { design: 1, path: "/", extra: "" };
+        }
+
+        const frameUrl = ({ design, path, extra }) => `${SNAPSHOTS}${pad(design)}${suffix(path)}${extra}`;
+        const viewerUrl = ({ design, path, extra }) => `${VIEWER}/${design}${suffix(path)}${extra}`;
+
+        /** Design number and page of a snapshot URL, or null outside the snapshots. */
+        function parseFrameUrl(url) {
+          const match = /^\/design-vetting\/snapshots\/(\d{2})(\/.*)?$/.exec(url.pathname);
+          if (!match || !valid(Number(match[1]))) return null;
+          return { design: Number(match[1]), path: match[2] || "/" };
+        }
+
+        // ---- State --------------------------------------------------------
+
+        const state = parseViewerUrl(location);
+
+        const frame = document.createElement("iframe");
+        frame.src = frameUrl(state); // set before insertion: no extra history entry
+        stage.append(frame);
+
+        const radios = [];
+        for (let n = 1; n <= COUNT; n++) {
+          const radio = document.createElement("button");
+          radio.type = "button";
+          radio.textContent = String(n);
+          radio.dataset.design = String(n);
+          radio.setAttribute("role", "radio");
+          radio.setAttribute("aria-label", `Design ${n}`);
+          group.append(radio);
+          radios.push(radio);
+        }
+
+        function render() {
+          radios.forEach((radio, i) => {
+            const current = i + 1 === state.design;
+            radio.setAttribute("aria-checked", String(current));
+            radio.tabIndex = current ? 0 : -1;
+          });
+          dot.setAttribute("aria-label", `Design ${state.design} of ${COUNT}. Switch design`);
+          frame.title = `Design ${state.design}`;
+          const url = viewerUrl(state);
+          if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
+        }
+
+        /** Reads where the frame actually is, after any navigation inside the design. */
+        function syncFromFrame() {
+          let loc;
+          try {
+            loc = frame.contentWindow.location;
+            if (loc.href === "about:blank") return;
+          } catch {
+            return;
+          }
+          const at = parseFrameUrl(loc);
+          if (!at) return;
+          state.design = at.design;
+          state.path = at.path;
+          state.extra = loc.search + loc.hash;
+          render();
+          mirrorHead();
+        }
+
+        function go(design) {
+          if (!valid(design) || design === state.design) return;
+          state.design = design;
+          const url = frameUrl(state);
+          render();
+          live.textContent = `Design ${design}`;
+          try {
+            frame.contentWindow.location.assign(url);
+          } catch {
+            frame.src = url;
+          }
+        }
+
+        const wrap = (n) => ((n - 1 + COUNT) % COUNT) + 1;
+
+        // ---- Expand / collapse ----------------------------------------------
+
+        const isOpen = () => root.hasAttribute("data-open");
+
+        function open() {
+          root.setAttribute("data-open", "");
+          dot.setAttribute("aria-expanded", "true");
+          radios[state.design - 1].focus({ preventScroll: true });
+        }
+
+        function close(restoreFocus) {
+          if (!isOpen()) return;
+          const hadFocus = root.contains(document.activeElement);
+          root.removeAttribute("data-open");
+          dot.setAttribute("aria-expanded", "false");
+          if (restoreFocus && hadFocus) dot.focus({ preventScroll: true });
+          else if (hadFocus) document.activeElement.blur();
+        }
+
+        dot.addEventListener("click", () => (isOpen() ? close(true) : open()));
+
+        // Clicking a control must not move focus (Safari would drop it to the
+        // body, which reads as focus leaving the switcher).
+        panel.addEventListener("mousedown", (event) => event.preventDefault());
+
+        panel.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          const target = button.dataset.step
+            ? wrap(state.design + Number(button.dataset.step))
+            : Number(button.dataset.design);
+          const focusFollows = group.contains(document.activeElement);
+          go(target);
+          if (focusFollows) radios[target - 1].focus({ preventScroll: true });
+        });
+
+        // Keys apply only while focus is inside the switcher, so they never
+        // reach (or take anything from) a design's own controls.
+        panel.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          const inGroup = group.contains(event.target);
+          let target = null;
+          if (inGroup && (event.key === "ArrowLeft" || event.key === "ArrowUp")) target = wrap(state.design - 1);
+          else if (inGroup && (event.key === "ArrowRight" || event.key === "ArrowDown")) target = wrap(state.design + 1);
+          else if (inGroup && event.key === "Home") target = 1;
+          else if (inGroup && event.key === "End") target = COUNT;
+          else if (/^[0-9]$/.test(event.key)) target = Number(event.key) || 10;
+          if (target === null) return;
+          event.preventDefault();
+          go(target);
+          if (inGroup) radios[target - 1].focus({ preventScroll: true });
+        });
+
+        // This document holds only the switcher and the frame, and keys typed
+        // inside the design go to the design's own document, so Escape here
+        // never takes anything from the design.
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && isOpen()) {
+            event.preventDefault();
+            close(true);
+          }
+        });
+
+        // Collapse when focus leaves for something else on the page…
+        root.addEventListener("focusout", (event) => {
+          if (event.relatedTarget && !root.contains(event.relatedTarget)) close(false);
+        });
+        // …for the design (a click or Tab into the frame)…
+        addEventListener("blur", () => {
+          setTimeout(() => {
+            if (document.activeElement === frame) close(false);
+          });
+        });
+        // …or on any press outside the switcher. Nothing here cancels the
+        // event, so the press still does whatever it does in the design.
+        document.addEventListener("pointerdown", (event) => {
+          if (!root.contains(event.target)) close(false);
+        });
+
+        // ---- Blend in with the design -------------------------------------
+
+        let frameDoc = null;
+
+        /** The safe-area bands take the design's page colour. */
+        function matchPage() {
+          const doc = frameDoc;
+          if (!doc || !doc.body) return;
+          const view = doc.defaultView;
+          for (const el of [doc.body, doc.documentElement]) {
+            const color = view.getComputedStyle(el).backgroundColor;
+            if (color && color !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(color)) {
+              document.documentElement.style.setProperty("--dv-page", color);
+              return;
+            }
+          }
+        }
+
+        /** Tab title, icons and browser-chrome colour follow the design. */
+        function mirrorHead() {
+          const doc = frameDoc;
+          if (!doc || !doc.head) return;
+          document.title = doc.title ? `Design ${state.design} · ${doc.title}` : `Design ${state.design}`;
+          document.head.querySelectorAll("[data-mirrored]").forEach((node) => node.remove());
+          doc.head
+            .querySelectorAll('meta[name="theme-color"], link[rel~="icon"], link[rel="apple-touch-icon"]')
+            .forEach((node) => {
+              const copy = node.cloneNode();
+              if (copy.href) copy.href = node.href; // absolute
+              copy.dataset.mirrored = "";
+              document.head.append(copy);
+            });
+        }
+
+        // ---- Wire up each document the frame loads --------------------------
+
+        let observer = null;
+
+        frame.addEventListener("load", () => {
+          observer?.disconnect();
+          frameDoc = null;
+          let win;
+          try {
+            win = frame.contentWindow;
+            frameDoc = win.document;
+            if (!frameDoc) return;
+          } catch {
+            return;
+          }
+
+          // Client-side navigation inside the design (Next's router uses the History API).
+          for (const method of ["pushState", "replaceState"]) {
+            const original = win.history[method];
+            win.history[method] = function (...args) {
+              const result = original.apply(this, args);
+              queueMicrotask(syncFromFrame);
+              return result;
+            };
+          }
+          win.addEventListener("popstate", () => queueMicrotask(syncFromFrame));
+          win.addEventListener("hashchange", syncFromFrame);
+
+          // A press anywhere in the design collapses the switcher. Capture
+          // phase and passive: it sees the press before the design does,
+          // even one the design stops, and never cancels or alters it.
+          win.addEventListener("pointerdown", () => close(false), { capture: true, passive: true });
+
+          // Links a framed page cannot follow in place.
+          frameDoc.addEventListener(
+            "click",
+            (event) => {
+              if (event.defaultPrevented || event.button !== 0) return;
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              const link = event.target instanceof win.Element ? event.target.closest("a[href]") : null;
+              if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+              const url = new URL(link.href, frameDoc.baseURI);
+              if (!/^https?:$/.test(url.protocol)) return;
+              if (url.origin !== location.origin) {
+                // Other sites refuse to be framed: open them in a new tab.
+                event.preventDefault();
+                window.open(url.href, "_blank", "noopener");
+              } else if (!parseFrameUrl(url)) {
+                // A same-origin file outside the design (e.g. /resume.pdf):
+                // open it the way the real site would, in the whole tab.
+                event.preventDefault();
+                window.location.assign(url.href);
+              }
+            },
+            true,
+          );
+
+          // Title and icon changes after client-side navigation.
+          observer = new MutationObserver(mirrorHead);
+          observer.observe(frameDoc.head, { subtree: true, childList: true, characterData: true, attributes: true });
+
+          matchPage();
+          syncFromFrame();
+          mirrorHead();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

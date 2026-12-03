@@ -1,0 +1,42 @@
+{
+  "design/01": {
+    "commit": "09dcc256ce12a4955ade81549e8859a5c5f218bc",
+    "subject": "Redesign: 3-D Adam vs SGD race, pixel sky, light-only theme"
+  },
+  "design/02": {
+    "commit": "60dcc02456b49f671f215ba5f30ed8c46778c3cc",
+    "subject": "Redesign the home plate in 3D and set the site in a pixel night sky"
+  },
+  "design/03": {
+    "commit": "19a0419f5d7d6b8448b2afac1f8488e01efac536",
+    "subject": "Keep the figure's caption to a reading measure and skip its fade under reduced motion"
+  },
+  "design/04": {
+    "commit": "979e0576a9ccf3b5626c27140f2fcc31a4a8762e",
+    "subject": "Cut the plate's idle cost, tidy narrow layouts, and pick a telling OG seed"
+  },
+  "design/05": {
+    "commit": "e5db612ecb4a851107ce97bd749e6cde548a8d25",
+    "subject": "Label the demo's readout as loss and tidy its rendering"
+  },
+  "design/06": {
+    "commit": "58d371432d2708ebde23b79c27025be2a9066d9f",
+    "subject": "Turn the hero into a 3-D Adam vs SGD race, add a pixel solar system, drop dark mode"
+  },
+  "design/07": {
+    "commit": "08c1eab97a6854464ce067862ee0d616b64685cb",
+    "subject": "Redesign the hero as a 3-D Adam-vs-SGD landscape over a pixel-space backdrop"
+  },
+  "design/08": {
+    "commit": "dd2414e5afca2d1555e971d94043c184c39f7b65",
+    "subject": "Polish the redesign across screen sizes; redraw the icons"
+  },
+  "design/09": {
+    "commit": "d16942ce69d8a7e84a2165656264ad51043ed7f8",
+    "subject": "Add the animated pixel-space background and a footer; light only"
+  },
+  "design/10": {
+    "commit": "0b9a8ceb5e5b57d62eb3a08d28aa6b7c6a7c3d60",
+    "subject": "Redesign around a 3D Adam-vs-SGD loss surface and a typed night sky"
+  }
+}

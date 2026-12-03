@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Temporary (design vetting): keep the embedded snapshots out of class detection. */
+@source not "../../public/design-vetting";
+@source not "../../scripts/design-vetting";
 
 /*
  * One typeface (Source Serif 4, with its optical sizes, small caps and

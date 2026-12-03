@@ -1,0 +1,6 @@
+:HL["/design-vetting/snapshots/09/_next/static/chunks/2obnj53d3tbcv.css","style"]
+:HL["/design-vetting/snapshots/09/_next/static/media/SourceSerif4_Italic-s.p.2zv6hyuq1zuhj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/09/_next/static/media/SourceSerif4_Roman-s.p.1i3gzb8v7po34.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"blog","h":96,"c":"$Q2"}]]
+0:{"b":"09-d16942ce69d8","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

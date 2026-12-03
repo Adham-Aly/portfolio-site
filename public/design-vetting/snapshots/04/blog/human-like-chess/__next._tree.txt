@@ -1,0 +1,9 @@
+:HL["/design-vetting/snapshots/04/_next/static/chunks/2vyuakw0x79ff.css","style"]
+:HL["/design-vetting/snapshots/04/_next/static/media/IBMPlexMono_Medium-s.p.11q3guvgd1r20.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/04/_next/static/media/IBMPlexMono_Regular-s.p.3xdfs0-p_zi4c.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/04/_next/static/media/SourceSerif4_Italic-s.p.2zv6hyuq1zuhj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/04/_next/static/media/SourceSerif4_Roman-s.p.1i3gzb8v7po34.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"human-like-chess","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"blog","h":96,"c":"$Q2"}]]
+0:{"b":"04-979e0576a9cc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
