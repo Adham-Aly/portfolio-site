@@ -2,11 +2,15 @@
 
 /*
  * One typeface (Source Serif 4, with its optical sizes, small caps and
- * old-style figures), ink on paper, and a single blue for links and for the
- * optimiser's path. Dark mode follows the system setting.
+ * old-style figures), ink on paper, and two colours borrowed from
+ * matplotlib's default cycle for the two optimisers on the home page.
+ *
+ * Light only, on purpose: the page is paper whatever the visitor's system
+ * colour scheme, and `only light` also keeps browsers' automatic dark modes
+ * from repainting it.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: only light;
   --paper: #fdfdfb;
   --ink: #1c1c1a;
   --ink-2: #44433f; /* running secondary text */
@@ -15,29 +19,12 @@
   --rule-strong: #cbc9c1;
   --wash: #f2f1ec; /* fills inside diagrams */
   --link: #1d5fa6;
-  --path: #1f77b4; /* matplotlib's first colour */
+  --adam: #1f77b4; /* matplotlib's C0 */
+  --sgd: #d9650f; /* matplotlib's C1, deepened to hold up on paper */
   --board-light: #e9e1cf;
   --board-dark: #c8b99b;
   --band-low: #bd5b3a;
   --band-high: #24689c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141413;
-    --ink: #e8e6e0;
-    --ink-2: #c4c2bb;
-    --ink-3: #9a9891;
-    --rule: #2d2c29;
-    --rule-strong: #46443f;
-    --wash: #1d1c1a;
-    --link: #8db9e8;
-    --path: #6cb0e6;
-    --board-light: #d6ccb6;
-    --board-dark: #a8987a;
-    --band-low: #e07a55;
-    --band-high: #5b9fd6;
-  }
 }
 
 @theme inline {
@@ -55,10 +42,10 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--paper);
 }
 
 body {
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 1.0625rem;
@@ -170,87 +157,102 @@ a.link:hover {
 }
 
 /*
- * Optimiser paths on the home page plot. The plot scales with the page, so
- * the line and markers are sized per breakpoint to stay about 1.5–2px and
- * 5–7px on screen. (vector-effect: non-scaling-stroke would do this for the
- * line, but Chrome then mis-measures pathLength and never finishes drawing
- * it; markers scale with a transform because Safari ignores the CSS r
- * property.)
+ * The backdrop (src/components/cosmos.tsx): a low-resolution canvas fixed
+ * behind the page and scaled up without smoothing. Over the reading column it
+ * fades back, so text never sits on anything busier than a faint star field.
  */
-.trace-line {
-  stroke-width: 2.6;
+.cosmos {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  --clear: 0.3;
+  mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(50% - 35rem),
+    rgb(0 0 0 / var(--clear)) calc(50% - 28rem),
+    rgb(0 0 0 / var(--clear)) calc(50% + 28rem),
+    #000 calc(50% + 35rem),
+    #000 100%
+  );
 }
 
-.trace-start,
-.trace-stop {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(1.6);
+.cosmos[data-ready] {
+  opacity: 1;
 }
 
-.trace-start {
-  stroke-width: 1.5;
-}
-
-@media (min-width: 40rem) {
-  .trace-line {
-    stroke-width: 1.5;
+@media (max-width: 63.999rem) {
+  .cosmos {
+    --clear: 0.42;
+    mask-image: linear-gradient(rgb(0 0 0 / var(--clear)), rgb(0 0 0 / var(--clear)));
   }
-
-  .trace-start,
-  .trace-stop {
-    transform: none;
-  }
-}
-
-@media (min-width: 64rem) {
-  .trace-line {
-    stroke-width: 1.3;
-  }
-
-  .trace-start {
-    stroke-width: 1.2;
-  }
-
-  .trace-start,
-  .trace-stop {
-    transform: scale(0.92);
-  }
-}
-
-/* Hero plot: the optimiser's path draws itself in with an ease-out, like the
-   optimiser itself (big early steps, then a slow settle); its end point
-   lands as the line arrives. */
-@keyframes trace {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes land {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.trace-path {
-  stroke-dasharray: 1;
-  animation: trace 1.8s cubic-bezier(0.2, 0.65, 0.3, 1) both;
-}
-
-.trace-end {
-  animation: land 200ms ease both 1.6s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trace-path,
-  .trace-end {
-    animation: none;
+  .cosmos {
+    transition: none;
   }
+}
+
+/* The home page figure (src/components/landscape). */
+.axis-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.axis-label sub {
+  font-size: 0.7em;
+  font-style: normal;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 2.5px;
+  border-radius: 1px;
+  transform: translateY(-0.3em);
+}
+
+.legend-adam {
+  background: var(--adam);
+}
+
+.legend-sgd {
+  background: var(--sgd);
+}
+
+.readout {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* A button that reads as a link in running text. */
+.link-button {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--link) 35%, transparent);
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration-color: currentColor;
+}
+
+.link-button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+  text-decoration-color: transparent;
 }

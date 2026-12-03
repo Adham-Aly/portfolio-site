@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { Cosmos } from "@/components/cosmos";
 import { SiteHeader } from "@/components/site-header";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -73,13 +74,11 @@ export const metadata: Metadata = {
   },
 };
 
-// themeColor and colorScheme moved out of `metadata` in Next.js 14.
+// The site is light only: one theme colour (the page's paper) and a colour
+// scheme that tells browsers not to darken it for dark-mode visitors.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfdfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#141413" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#fdfdfb",
+  colorScheme: "only light",
 };
 
 export default function RootLayout({
@@ -90,6 +89,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={sourceSerif.variable}>
       <body>
+        <Cosmos />
         <a
           href="#main"
           className="sr-only bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"

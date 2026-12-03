@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Entry, Section } from "@/components/entry";
 import { JsonLd } from "@/components/json-ld";
-import { LossLandscape } from "@/components/loss-landscape";
+import { Landscape } from "@/components/landscape";
 import { PostList } from "@/components/post-list";
 import { currentWork } from "@/lib/current-work";
 import { experience } from "@/lib/experience";
@@ -28,8 +28,8 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="columns mt-12 sm:mt-16">
-        <LossLandscape />
+      <div className="mt-10 sm:mt-14">
+        <Landscape />
       </div>
 
       <Section id="now" title="Currently Working On">
