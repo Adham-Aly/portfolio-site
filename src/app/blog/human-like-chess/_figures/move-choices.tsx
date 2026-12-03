@@ -6,8 +6,8 @@ import { ChessBoard } from "./chess-board";
 // moves leave of 100%. The engine's choice is the Lichess cloud evaluation's
 // top line (depth 50).
 const BANDS = [
-  { key: "low", label: "Rated 1200–1399", games: "2.6M games", color: "#bd5b3a" },
-  { key: "high", label: "Rated 2000–2199", games: "290K games", color: "#24689c" },
+  { key: "low", label: "Rated 1200–1399", games: "2.6M games", color: "var(--band-low)" },
+  { key: "high", label: "Rated 2000–2199", games: "290K games", color: "var(--band-high)" },
 ] as const;
 
 const MOVES: {
@@ -37,7 +37,7 @@ export function MoveChoices() {
           label="Chess position after 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4, White to move. An arrow shows the knight on f3 taking the pawn on e5."
           arrows={[{ from: "f3", to: "e5" }]}
         />
-        <p className="mt-1.5 text-center text-xs leading-snug text-muted">
+        <p className="mt-1.5 text-center text-[0.875rem] leading-snug text-muted">
           1. e4 e5 2. Nf3 Nc6
           <br />
           3. Bc4 Nd4, White to move
@@ -47,7 +47,7 @@ export function MoveChoices() {
       <div className="min-w-0 flex-1">
         <ul
           aria-hidden="true"
-          className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted"
+          className="flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem] text-muted"
         >
           {BANDS.map((band) => (
             <li key={band.key} className="flex items-center gap-1.5">
@@ -69,7 +69,7 @@ export function MoveChoices() {
                   {move.san}
                 </span>
                 {move.note ? (
-                  <span className="text-xs italic text-muted"> · {move.note}</span>
+                  <span className="text-[0.875rem] italic text-muted"> · {move.note}</span>
                 ) : null}
               </p>
               <div className="mt-1 space-y-[2px]">
@@ -84,7 +84,7 @@ export function MoveChoices() {
                           backgroundColor: band.color,
                         }}
                       />
-                      <span className="text-[0.6875rem] leading-none tabular-nums text-muted">
+                      <span className="text-[0.8125rem] leading-none tabular-nums lining-nums text-muted">
                         {value}%
                       </span>
                     </div>
@@ -95,7 +95,10 @@ export function MoveChoices() {
           ))}
         </div>
 
-        <table className="sr-only">
+        {/* The wrapper carries sr-only: a table ignores the 1px width that
+            sr-only sets and would widen the page on narrow screens. */}
+        <div className="sr-only">
+        <table>
           <caption>
             Share of games in which White played each move, by rating band
           </caption>
@@ -123,6 +126,7 @@ export function MoveChoices() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

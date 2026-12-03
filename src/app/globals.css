@@ -1,20 +1,56 @@
 @import "tailwindcss";
 
+/*
+ * One typeface (Source Serif 4, with its optical sizes, small caps and
+ * old-style figures), ink on paper, and a single blue for links and for the
+ * optimiser's path. Dark mode follows the system setting.
+ */
 :root {
-  --background: #f4f1e9; /* warm pale ivory */
-  --foreground: #1c1b18; /* warm near-black */
-  --muted: #6f6b61; /* warm grey for secondary text */
-  --line: #d9d2c3; /* hairlines and diagram borders */
-  --surface: #ebe6db; /* diagram boxes, one step darker than the page */
+  color-scheme: light dark;
+  --paper: #fdfdfb;
+  --ink: #1c1c1a;
+  --ink-2: #44433f; /* running secondary text */
+  --ink-3: #6b6a64; /* dates, captions, notes: 5.3:1 on paper */
+  --rule: #e2e1db;
+  --rule-strong: #cbc9c1;
+  --wash: #f2f1ec; /* fills inside diagrams */
+  --link: #1d5fa6;
+  --path: #1f77b4; /* matplotlib's first colour */
+  --board-light: #e9e1cf;
+  --board-dark: #c8b99b;
+  --band-low: #bd5b3a;
+  --band-high: #24689c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141413;
+    --ink: #e8e6e0;
+    --ink-2: #c4c2bb;
+    --ink-3: #9a9891;
+    --rule: #2d2c29;
+    --rule-strong: #46443f;
+    --wash: #1d1c1a;
+    --link: #8db9e8;
+    --path: #6cb0e6;
+    --board-light: #d6ccb6;
+    --board-dark: #a8987a;
+    --band-low: #e07a55;
+    --band-high: #5b9fd6;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-surface: var(--surface);
-  --font-sans: var(--font-libre-baskerville);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-body: var(--ink-2);
+  --color-muted: var(--ink-3);
+  --color-line: var(--rule);
+  --color-line-strong: var(--rule-strong);
+  --color-surface: var(--wash);
+  --color-link: var(--link);
+  --font-serif: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
@@ -22,27 +58,199 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-libre-baskerville), Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  line-height: 1.7;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
+@media (min-width: 40rem) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
 ::selection {
-  background: rgba(28, 27, 24, 0.1);
+  background: color-mix(in oklab, var(--link) 22%, transparent);
 }
 
-/* Understated link: underline only appears on hover. */
-.hover-underline {
-  text-decoration-line: none;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 1px;
 }
 
-.hover-underline:hover {
+/* Links in running text: blue with a light underline that firms up on hover. */
+a.link {
+  color: var(--link);
   text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--link) 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+a.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Headings and labels set in true small caps from the font. */
+.smallcaps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/*
+ * The page: a reading column and, on wide screens, a margin column beside it
+ * for dates, stacks and links, the way a printed CV or paper uses its margin.
+ */
+.page {
+  width: min(100% - 2.5rem, 54rem);
+  margin-inline: auto;
+}
+
+/* Below the two-column layout, keep the reading measure anyway. */
+@media (max-width: 63.999rem) {
+  .columns > :not(.full) {
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) 14.5rem;
+    column-gap: 3.5rem;
+  }
+
+  .columns > * {
+    grid-column: 1;
+  }
+
+  .columns > .full {
+    grid-column: 1 / -1;
+  }
+
+  .columns > .margin {
+    grid-column: 2;
+  }
+}
+
+/* Long-form writing. */
+.prose > p + p {
+  margin-top: 1.1em;
+}
+
+.prose > p {
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+
+.prose > h2 {
+  margin-top: 2.75rem;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.0625em;
+}
+
+.prose > figure {
+  margin-block: 2.5rem 2.75rem;
+}
+
+.prose > figure + h2 {
+  margin-top: 0.5rem;
+}
+
+/*
+ * Optimiser paths on the home page plot. The plot scales with the page, so
+ * the line and markers are sized per breakpoint to stay about 1.5–2px and
+ * 5–7px on screen. (vector-effect: non-scaling-stroke would do this for the
+ * line, but Chrome then mis-measures pathLength and never finishes drawing
+ * it; markers scale with a transform because Safari ignores the CSS r
+ * property.)
+ */
+.trace-line {
+  stroke-width: 2.6;
+}
+
+.trace-start,
+.trace-stop {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.6);
+}
+
+.trace-start {
+  stroke-width: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .trace-line {
+    stroke-width: 1.5;
+  }
+
+  .trace-start,
+  .trace-stop {
+    transform: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .trace-line {
+    stroke-width: 1.3;
+  }
+
+  .trace-start {
+    stroke-width: 1.2;
+  }
+
+  .trace-start,
+  .trace-stop {
+    transform: scale(0.92);
+  }
+}
+
+/* Hero plot: the optimiser's path draws itself in with an ease-out, like the
+   optimiser itself (big early steps, then a slow settle); its end point
+   lands as the line arrives. */
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.trace-path {
+  stroke-dasharray: 1;
+  animation: trace 1.8s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+
+.trace-end {
+  animation: land 200ms ease both 1.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-path,
+  .trace-end {
+    animation: none;
+  }
 }

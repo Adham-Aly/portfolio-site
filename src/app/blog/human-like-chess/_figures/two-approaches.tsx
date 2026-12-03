@@ -10,7 +10,7 @@ function Flow({
 }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.08em] text-muted">{label}</p>
+      <p className="smallcaps text-muted">{label}</p>
       <div className="mt-2 flex flex-col items-stretch gap-1.5 sm:flex-row sm:items-stretch sm:gap-2">
         {steps.map((step, index) => (
           <div

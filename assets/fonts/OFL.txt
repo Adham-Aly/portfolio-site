@@ -1,4 +1,9 @@
-Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville) with Reserved Font Name Libre Baskerville.
+Static instances of Source Serif 4, used only to render the Open Graph card
+(src/app/opengraph-image.tsx); the site itself loads the variable fonts in
+src/app/fonts/.
+
+Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Source is a trademark of Adobe in the United States and/or other countries.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

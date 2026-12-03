@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Baskerville } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { Header } from "@/components/header";
+import { SiteHeader } from "@/components/site-header";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
-// Libre Baskerville is not a variable font, so weights are specified explicitly.
-const libreBaskerville = Libre_Baskerville({
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
+// Source Serif 4 is self-hosted rather than loaded through next/font/google
+// because Google's builds drop its small caps and old-style figures, which the
+// typography here relies on. The files are variable (weight 400–700, optical
+// size 8–60) and subset to Latin; see src/app/fonts/LICENSE.md.
+const sourceSerif = localFont({
+  src: [
+    { path: "./fonts/SourceSerif4-Roman.woff2", style: "normal", weight: "400 700" },
+    { path: "./fonts/SourceSerif4-Italic.woff2", style: "italic", weight: "400 700" },
+  ],
   display: "swap",
-  variable: "--font-libre-baskerville",
+  variable: "--font-source-serif",
 });
 
 export const metadata: Metadata = {
@@ -71,9 +75,11 @@ export const metadata: Metadata = {
 
 // themeColor and colorScheme moved out of `metadata` in Next.js 14.
 export const viewport: Viewport = {
-  themeColor: "#f4f1e9",
-  // The site has no dark mode; saying so stops browsers auto-darkening it.
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#141413" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -82,12 +88,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${libreBaskerville.variable} h-full`}>
-      <body className="min-h-full antialiased">
-        <div className="px-6 pt-8 pb-24 sm:px-10 sm:pt-10">
-          <Header />
-          <main className="mx-auto mt-20 max-w-xl sm:mt-28">{children}</main>
-        </div>
+    <html lang="en" className={sourceSerif.variable}>
+      <body>
+        <a
+          href="#main"
+          className="sr-only bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" className="pb-24 sm:pb-32">
+          {children}
+        </main>
       </body>
     </html>
   );

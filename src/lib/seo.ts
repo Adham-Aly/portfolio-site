@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import type { Post } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 
 /** Dimensions of the generated card in src/app/opengraph-image.tsx. */
@@ -31,3 +33,23 @@ export const baseTwitter = {
   card: "summary_large_image" as const,
   images: [ogImage],
 };
+
+/** Metadata for a blog post page, derived from its registry entry. */
+export function postMetadata(post: Post): Metadata {
+  const title = `${post.title} · ${siteConfig.name}`;
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      ...baseOpenGraph,
+      type: "article",
+      url: `/blog/${post.slug}`,
+      title,
+      description: post.excerpt,
+      publishedTime: `${post.date}T00:00:00.000Z`,
+      authors: [siteConfig.name],
+    },
+    twitter: { ...baseTwitter, title, description: post.excerpt },
+  };
+}

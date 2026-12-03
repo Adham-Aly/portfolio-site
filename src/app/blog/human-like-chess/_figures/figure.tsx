@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-/** A numbered figure with a caption, set off from the surrounding prose. */
+/**
+ * A numbered figure with a caption under it. On wide screens the figure
+ * spans the margin as well as the reading column, like a full-width plate.
+ */
 export function Figure({
   number,
   caption,
@@ -11,11 +14,10 @@ export function Figure({
   children: ReactNode;
 }) {
   return (
-    <figure className="py-4">
-      {children}
-      <figcaption className="mt-4 text-sm leading-relaxed text-muted">
-        <span className="font-bold text-foreground">Figure {number}.</span>{" "}
-        {caption}
+    <figure className="full columns">
+      <div className="full text-[1rem] leading-normal">{children}</div>
+      <figcaption className="mt-4 text-[0.9375rem] leading-relaxed text-pretty text-muted">
+        <span className="font-semibold text-foreground">Figure {number}.</span> {caption}
       </figcaption>
     </figure>
   );
@@ -40,7 +42,7 @@ export function Node({
   }[variant];
   return (
     <div
-      className={`rounded-md border px-3 py-2 text-sm leading-snug ${styles} ${className}`}
+      className={`rounded-[3px] border px-3 py-2 text-[0.9375rem] leading-snug ${styles} ${className}`}
     >
       {children}
     </div>
@@ -71,10 +73,10 @@ export function Arrow({ className = "" }: { className?: string }) {
 /** "Not decided yet" key for diagrams that use dashed boxes. */
 export function OpenKey() {
   return (
-    <p className="mt-4 flex items-center gap-2 text-xs text-muted">
+    <p className="mt-4 flex items-center gap-2 text-[0.875rem] text-muted">
       <span
         aria-hidden="true"
-        className="inline-block h-3 w-5 rounded-[3px] border border-dashed border-muted/70"
+        className="inline-block h-3 w-5 rounded-[2px] border border-dashed border-muted/70"
       />
       Dashed: not decided yet
     </p>
