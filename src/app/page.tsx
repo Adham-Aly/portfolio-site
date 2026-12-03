@@ -42,7 +42,7 @@ export default function Home() {
               work.stack.join(" · "),
               ...(work.postSlug
                 ? [
-                    <Link key="post" href={`/blog/${work.postSlug}`} className="link">
+                    <Link key="post" href={`/blog/${work.postSlug}`} className="control">
                       Read more
                     </Link>,
                   ]
@@ -82,7 +82,7 @@ export default function Home() {
                       href={project.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="link"
+                      className="control"
                     >
                       Source
                     </a>,

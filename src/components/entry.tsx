@@ -39,7 +39,9 @@ export function Entry({
   // Live link for the title (opens in a new tab).
   href?: string;
   subtitle?: ReactNode;
-  // Margin notes, one per line on wide screens, run together on narrow ones.
+  // Margin notes, one per line on wide screens, side by side on narrow ones.
+  // They're spaced rather than dotted apart, so one that wraps never starts
+  // its line with a stray separator.
   notes: ReactNode[];
   highlights: string[];
 }) {
@@ -52,7 +54,7 @@ export function Entry({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-line-strong decoration-1 underline-offset-[0.2em] transition-colors hover:text-link hover:decoration-current"
+              className="title-link"
             >
               {title}
             </a>
@@ -63,14 +65,9 @@ export function Entry({
         {subtitle ? <p className="text-muted italic">{subtitle}</p> : null}
       </div>
 
-      <ul className="margin mt-1 flex flex-wrap text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1 lg:pt-[0.2rem]">
+      <ul className="margin mt-1 flex flex-wrap gap-x-[0.8em] text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1 lg:pt-[0.2rem]">
         {notes.map((note, index) => (
-          <li
-            key={index}
-            className="not-first:before:mx-[0.3em] not-first:before:content-['·'] lg:not-first:before:content-none"
-          >
-            {note}
-          </li>
+          <li key={index}>{note}</li>
         ))}
       </ul>
 

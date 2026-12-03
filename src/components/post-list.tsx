@@ -13,7 +13,7 @@ export function PostList({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }
           <Heading className="text-[1.1875rem] leading-snug font-semibold text-balance sm:text-[1.25rem]">
             <Link
               href={`/blog/${post.slug}`}
-              className="underline decoration-line-strong decoration-1 underline-offset-[0.2em] transition-colors hover:text-link hover:decoration-current"
+              className="title-link"
             >
               {post.title}
             </Link>

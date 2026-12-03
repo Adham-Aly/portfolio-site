@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { DieIcon } from "@/components/pixel-icons";
 import { blockDiagram } from "@/lib/block-diagram";
 import { createTerrain, showcaseStart, type Optimizer, type Run } from "@/lib/terrain";
 import { DiagramSvg } from "./diagram-svg";
@@ -44,8 +43,6 @@ export function Landscape() {
   const [status, setStatus] = useState<Status>("loading");
   // Announced to screen readers when a run settles.
   const [summary, setSummary] = useState("");
-  // The face on the "New surface" button's die; rolled with every surface.
-  const [face, setFace] = useState(5);
   // The surface for the still drawing, when the live figure can't run.
   const [stillSeed, setStillSeed] = useState<number | null>(null);
   const still = useMemo(
@@ -141,8 +138,6 @@ export function Landscape() {
   }
 
   function newSurface() {
-    // Roll the die to a different face.
-    setFace((current) => 1 + ((current + Math.floor(Math.random() * 5)) % 6));
     if (status === "unsupported") setStillSeed(newSeed());
     else sceneRef.current?.setTerrain(createTerrain(newSeed()));
   }
@@ -214,9 +209,8 @@ export function Landscape() {
             type="button"
             onClick={newSurface}
             disabled={status === "loading"}
-            className="pixel-button mt-4"
+            className="control mt-3"
           >
-            <DieIcon face={face} />
             New surface
           </button>
         </div>

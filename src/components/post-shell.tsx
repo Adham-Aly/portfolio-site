@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
-import { BackIcon } from "@/components/pixel-icons";
 import { formatDate, type Post } from "@/lib/posts";
 import { postJsonLd } from "@/lib/structured-data";
 
@@ -30,9 +29,8 @@ export function PostShell({ post, children }: { post: Post; children: ReactNode 
 
       <footer className="columns mt-14">
         <p className="border-t border-line pt-6">
-          <Link href="/blog" className="pixel-button">
-            <BackIcon />
-            Back to blog
+          <Link href="/blog" className="control">
+            ← Back to blog
           </Link>
         </p>
       </footer>
