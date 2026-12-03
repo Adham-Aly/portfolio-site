@@ -24,19 +24,21 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <div className="page">
       <JsonLd data={blogJsonLd(blogDescription)} />
 
-      <header className="pt-12 pb-10 sm:pt-20 sm:pb-14">
-        <h1 className="font-serif text-[clamp(3rem,10vw,5.25rem)] leading-[0.95] font-normal tracking-[-0.025em]">
-          Blog
-        </h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-          Notes, writing, and the occasional deep dive.
-        </p>
+      <header className="columns">
+        <div>
+          <h1 className="text-[2.125rem] leading-[1.1] font-normal tracking-[-0.012em] sm:text-[2.75rem]">
+            Blog
+          </h1>
+          <p className="mt-3 text-muted italic">Notes, writing, and the occasional deep dive.</p>
+        </div>
       </header>
 
-      <PostList />
+      <div className="mt-12 border-t border-line pt-9 sm:mt-14 sm:pt-10">
+        <PostList />
+      </div>
     </div>
   );
 }

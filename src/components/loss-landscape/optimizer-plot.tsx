@@ -5,7 +5,7 @@ import { DEFAULT_START, DOMAIN, VIEW, descend, fromView, loss, type Run } from "
 
 type Trace = Run & { id: number };
 
-// Earlier runs stay on the plot, fading, so a few clicks compare basins.
+// Earlier runs stay on the plot, fainter, so a few clicks compare basins.
 const KEEP = 4;
 
 // Two decimals, never "-0.00": the minimum is 0 up to floating-point noise.
@@ -28,7 +28,7 @@ function randomStart(): [number, number] {
 }
 
 /**
- * The interactive half of the hero plot. The contour lines arrive as
+ * The interactive half of the home page plot. The contour lines arrive as
  * server-rendered children; this draws the optimiser's paths over them and
  * starts a new run wherever the visitor clicks (or at random from the
  * keyboard).
@@ -56,79 +56,80 @@ export function OptimizerPlot({ children }: { children: ReactNode }) {
   }
 
   return (
-    <figure className="w-full max-w-[34rem] overflow-hidden rounded-2xl lg:max-w-none border border-line bg-panel shadow-[0_1px_0_rgb(0_0_0/0.02),0_24px_48px_-32px_rgb(0_0_0/0.25)]">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-        <span className="eyebrow whitespace-nowrap">Loss surface</span>
-        <span
-          aria-live="polite"
-          className="font-mono text-[0.6875rem] whitespace-nowrap text-muted tabular-nums"
-        >
-          <span className="sr-only">Last run: </span>
-          Adam · {current.steps} steps · <span className="max-sm:sr-only">loss </span>
-          {format(current.startLoss)} →{" "}
-          <span className="text-accent">{format(current.endLoss)}</span>
-        </span>
-      </div>
+    <figure className="full columns">
+      <div className="full relative pb-7 pl-7">
+        {/* The plot area, with a left and bottom spine like a despined
+            matplotlib axis. */}
+        <div className="relative border-b border-l border-line-strong">
+          <svg
+            aria-hidden="true"
+            viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+            className="block h-auto w-full"
+          >
+            {children}
 
-      <div className="relative">
-        <svg
-          aria-hidden="true"
-          viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
-          className="block h-auto w-full"
-        >
-          {children}
-
-          {traces.map((trace, i) => {
-            const isCurrent = i === traces.length - 1;
-            const age = traces.length - 1 - i;
-            return (
-              <g key={trace.id} opacity={isCurrent ? 1 : Math.max(0.18, 0.5 - age * 0.12)}>
-                <circle
-                  cx={trace.start[0]}
-                  cy={trace.start[1]}
-                  r={3}
-                  fill="var(--panel)"
-                  stroke="var(--accent)"
-                  strokeWidth={1.4}
-                />
-                <path
-                  d={trace.d}
-                  pathLength={1}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth={isCurrent ? 2 : 1.4}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={isCurrent ? "trace-path" : undefined}
-                />
-                <g className={isCurrent ? "trace-end" : undefined}>
-                  {isCurrent ? (
-                    <circle cx={trace.end[0]} cy={trace.end[1]} r={9} fill="var(--accent-soft)" />
-                  ) : null}
-                  <circle cx={trace.end[0]} cy={trace.end[1]} r={isCurrent ? 4 : 3} fill="var(--accent)" />
+            {traces.map((trace, i) => {
+              const isCurrent = i === traces.length - 1;
+              const age = traces.length - 1 - i;
+              return (
+                <g key={trace.id} opacity={isCurrent ? 1 : Math.max(0.2, 0.45 - age * 0.1)}>
+                  <path
+                    d={trace.d}
+                    pathLength={1}
+                    fill="none"
+                    stroke="var(--path)"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={isCurrent ? "trace-line trace-path" : "trace-line"}
+                  />
+                  <circle
+                    cx={trace.start[0]}
+                    cy={trace.start[1]}
+                    r={3.2}
+                    fill="var(--paper)"
+                    stroke="var(--path)"
+                    className="trace-start"
+                  />
+                  <circle
+                    cx={trace.end[0]}
+                    cy={trace.end[1]}
+                    r={3.6}
+                    fill="var(--path)"
+                    className={isCurrent ? "trace-stop trace-end" : "trace-stop"}
+                  />
                 </g>
-              </g>
-            );
-          })}
-        </svg>
+              );
+            })}
+          </svg>
 
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-3 font-serif text-sm italic text-muted">
-          θ<sub className="font-sans not-italic">1</sub>
-        </span>
-        <span aria-hidden="true" className="pointer-events-none absolute left-3 top-2 font-serif text-sm italic text-muted">
-          θ<sub className="font-sans not-italic">2</sub>
-        </span>
+          <button
+            type="button"
+            onClick={start}
+            aria-label="Start a new optimiser run"
+            className="absolute inset-0 cursor-crosshair focus-visible:outline-offset-4"
+          />
+        </div>
 
-        <button
-          type="button"
-          onClick={start}
-          aria-label="Run the optimiser again from a new starting point"
-          className="absolute inset-0 cursor-crosshair rounded-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] focus-visible:outline-none"
-        />
+        <span
+          aria-hidden="true"
+          className="absolute top-0 left-0 text-[0.9375rem] text-muted italic"
+        >
+          θ<sub className="text-[0.7em] not-italic">2</sub>
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute right-0 bottom-0 text-[0.9375rem] text-muted italic"
+        >
+          θ<sub className="text-[0.7em] not-italic">1</sub>
+        </span>
       </div>
 
-      <figcaption className="border-t border-line px-4 py-2.5 text-xs text-muted">
-        Tap or click the surface to drop in a new starting point.
+      <figcaption className="mt-3 pl-7 text-[0.9375rem] leading-normal text-muted">
+        <span aria-live="polite">
+          Adam on a toy loss surface: {current.steps} steps, loss {format(current.startLoss)}{" "}
+          → {format(current.endLoss)}.
+        </span>{" "}
+        Click anywhere on it to start another run.
       </figcaption>
     </figure>
   );

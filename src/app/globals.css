@@ -1,219 +1,226 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Light is the default; dark applies when the visitor's system
- * asks for it (unless they picked light with the toggle), or when they picked
- * dark explicitly. The toggle writes `data-theme` on <html> before first paint
- * (see the inline script in src/app/layout.tsx), so there is no flash.
+ * One typeface (Source Serif 4, with its optical sizes, small caps and
+ * old-style figures), ink on paper, and a single blue for links and for the
+ * optimiser's path. Dark mode follows the system setting.
  */
 :root {
-  color-scheme: light;
-  --background: #f6f5f1; /* paper */
-  --panel: #fbfaf7; /* figure and plot panels, a half step above the page */
-  --surface: #eceae4; /* boxes inside figures, chips */
-  --foreground: #141412; /* ink */
-  --body: #34332f; /* long-form secondary text: highlights, excerpts */
-  --muted: #63625c; /* metadata and captions; 5.6:1 on --background */
-  --line: #dedcd5; /* hairlines and diagram borders */
-  --line-strong: #c9c6bd;
-  --accent: #c2410c; /* vermilion; 5.2:1 on --background */
-  --accent-soft: rgb(194 65 12 / 0.1);
-  --contour: #2a2925; /* loss-surface lines, drawn at low opacity */
+  color-scheme: light dark;
+  --paper: #fdfdfb;
+  --ink: #1c1c1a;
+  --ink-2: #44433f; /* running secondary text */
+  --ink-3: #6b6a64; /* dates, captions, notes: 5.3:1 on paper */
+  --rule: #e2e1db;
+  --rule-strong: #cbc9c1;
+  --wash: #f2f1ec; /* fills inside diagrams */
+  --link: #1d5fa6;
+  --path: #1f77b4; /* matplotlib's first colour */
   --board-light: #e9e1cf;
   --board-dark: #c8b99b;
   --band-low: #bd5b3a;
   --band-high: #24689c;
-  --header: rgb(246 245 241 / 0.82);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --background: #0d0e10;
-    --panel: #121316;
-    --surface: #1b1d21;
-    --foreground: #ecebe6;
-    --body: #c4c3bd;
-    --muted: #9b9a94;
-    --line: #26282d;
-    --line-strong: #383b41;
-    --accent: #ff7a45;
-    --accent-soft: rgb(255 122 69 / 0.12);
-    --contour: #e9e7e1;
+  :root {
+    --paper: #141413;
+    --ink: #e8e6e0;
+    --ink-2: #c4c2bb;
+    --ink-3: #9a9891;
+    --rule: #2d2c29;
+    --rule-strong: #46443f;
+    --wash: #1d1c1a;
+    --link: #8db9e8;
+    --path: #6cb0e6;
     --board-light: #d6ccb6;
     --board-dark: #a8987a;
     --band-low: #e07a55;
     --band-high: #5b9fd6;
-    --header: rgb(13 14 16 / 0.8);
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0d0e10;
-  --panel: #121316;
-  --surface: #1b1d21;
-  --foreground: #ecebe6;
-  --body: #c4c3bd;
-  --muted: #9b9a94;
-  --line: #26282d;
-  --line-strong: #383b41;
-  --accent: #ff7a45;
-  --accent-soft: rgb(255 122 69 / 0.12);
-  --contour: #e9e7e1;
-  --board-light: #d6ccb6;
-  --board-dark: #a8987a;
-  --band-low: #e07a55;
-  --band-high: #5b9fd6;
-  --header: rgb(13 14 16 / 0.8);
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-panel: var(--panel);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-body: var(--body);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-body: var(--ink-2);
+  --color-muted: var(--ink-3);
+  --color-line: var(--rule);
+  --color-line-strong: var(--rule-strong);
+  --color-surface: var(--wash);
+  --color-link: var(--link);
+  --font-serif: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
   line-height: 1.6;
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "kern";
-}
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--foreground);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* Theme toggle: show the icon for the theme you'd switch to. */
-.theme-icon-dark {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-icon-dark {
-  display: block;
-}
-
-:root[data-theme="dark"] .theme-icon-light {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-icon-dark {
-    display: block;
-  }
-
-  :root:not([data-theme="light"]) .theme-icon-light {
-    display: none;
-  }
-}
-
-/* Small uppercase mono label used for section names and figure headings. */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/*
- * Article layout: prose sits in a ~68ch reading column, and figures break out
- * into a wider one on large screens, like a printed paper's full-width plates.
- */
-.article-grid {
-  display: grid;
-  grid-template-columns:
-    [wide-start] minmax(0, 1fr)
-    [content-start] minmax(0, 42rem)
-    [content-end] minmax(0, 1fr)
-    [wide-end];
-}
-
-.article-grid > * {
-  grid-column: content;
-}
-
-.article-grid > .wide {
-  grid-column: wide;
-}
-
-.prose {
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
-  line-height: 1.72;
-  font-optical-sizing: auto;
 }
 
 @media (min-width: 40rem) {
-  .prose {
-    font-size: 1.1875rem;
+  body {
+    font-size: 1.125rem;
   }
 }
 
+::selection {
+  background: color-mix(in oklab, var(--link) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* Links in running text: blue with a light underline that firms up on hover. */
+a.link {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--link) 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+a.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Headings and labels set in true small caps from the font. */
+.smallcaps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/*
+ * The page: a reading column and, on wide screens, a margin column beside it
+ * for dates, stacks and links, the way a printed CV or paper uses its margin.
+ */
+.page {
+  width: min(100% - 2.5rem, 54rem);
+  margin-inline: auto;
+}
+
+/* Below the two-column layout, keep the reading measure anyway. */
+@media (max-width: 63.999rem) {
+  .columns > :not(.full) {
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) 14.5rem;
+    column-gap: 3.5rem;
+  }
+
+  .columns > * {
+    grid-column: 1;
+  }
+
+  .columns > .full {
+    grid-column: 1 / -1;
+  }
+
+  .columns > .margin {
+    grid-column: 2;
+  }
+}
+
+/* Long-form writing. */
 .prose > p + p {
-  margin-top: 1.25rem;
+  margin-top: 1.1em;
 }
 
 .prose > p {
   text-wrap: pretty;
+  hanging-punctuation: first;
 }
 
 .prose > h2 {
-  margin-top: 3.25rem;
-  margin-bottom: 1rem;
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
-  line-height: 1.2;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  margin-top: 2.75rem;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.0625em;
 }
 
 .prose > figure {
-  margin-block: 2.75rem;
+  margin-block: 2.5rem 2.75rem;
 }
 
-.prose > figure + p,
 .prose > figure + h2 {
-  margin-top: 0;
+  margin-top: 0.5rem;
 }
 
-/* Loss-surface hero: the optimiser's path draws itself in, ease-out like the
-   optimiser itself (big early steps, then a slow settle), and its end point
-   appears as the line arrives. */
+/*
+ * Optimiser paths on the home page plot. The plot scales with the page, so
+ * the line and markers are sized per breakpoint to stay about 1.5–2px and
+ * 5–7px on screen. (vector-effect: non-scaling-stroke would do this for the
+ * line, but Chrome then mis-measures pathLength and never finishes drawing
+ * it; markers scale with a transform because Safari ignores the CSS r
+ * property.)
+ */
+.trace-line {
+  stroke-width: 2.6;
+}
+
+.trace-start,
+.trace-stop {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.6);
+}
+
+.trace-start {
+  stroke-width: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .trace-line {
+    stroke-width: 1.5;
+  }
+
+  .trace-start,
+  .trace-stop {
+    transform: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .trace-line {
+    stroke-width: 1.3;
+  }
+
+  .trace-start {
+    stroke-width: 1.2;
+  }
+
+  .trace-start,
+  .trace-stop {
+    transform: scale(0.92);
+  }
+}
+
+/* Hero plot: the optimiser's path draws itself in with an ease-out, like the
+   optimiser itself (big early steps, then a slow settle); its end point
+   lands as the line arrives. */
 @keyframes trace {
   from {
     stroke-dashoffset: 1;
@@ -223,7 +230,7 @@ body {
   }
 }
 
-@keyframes appear {
+@keyframes land {
   from {
     opacity: 0;
   }
@@ -232,50 +239,18 @@ body {
   }
 }
 
-@keyframes pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
 .trace-path {
   stroke-dasharray: 1;
-  animation: trace var(--trace-duration, 2.4s) cubic-bezier(0.16, 0.7, 0.3, 1) both;
+  animation: trace 1.8s cubic-bezier(0.2, 0.65, 0.3, 1) both;
 }
 
 .trace-end {
-  animation: appear 300ms ease both;
-  animation-delay: calc(var(--trace-duration, 2.4s) - 200ms);
-}
-
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  animation: land 200ms ease both 1.6s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .trace-path,
   .trace-end {
     animation: none;
-  }
-
-  .live-dot::after {
-    animation: none;
-    display: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
   }
 }

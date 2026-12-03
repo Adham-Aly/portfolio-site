@@ -6,13 +6,11 @@ export type ContourLevel = {
   d: string;
   // Every fifth line is drawn heavier, like the index contours on a map.
   index: boolean;
-  // 0 at the lowest level, 1 at the highest.
-  depth: number;
 };
 
-const COLS = 96;
-const ROWS = 72;
-const LEVELS = 24;
+const COLS = 128;
+const ROWS = 64;
+const LEVELS = 26;
 // Points closer than this (in VIEW units) to the simplified line are dropped.
 const TOLERANCE = 0.35;
 
@@ -153,7 +151,6 @@ export function getContours(): ContourLevel[] {
         .map(encode)
         .join(""),
       index: i % 5 === 4,
-      depth: i / (LEVELS - 1),
     }))
     .filter((level) => level.d.length > 0);
 

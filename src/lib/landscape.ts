@@ -7,26 +7,32 @@
  * browser compute byte-identical paths.
  */
 
-// Parameter space shown in the plot (θ₁ across, θ₂ up), 4:3 like the panel.
-export const DOMAIN = { x0: -1.6, x1: 1.6, y0: -1.2, y1: 1.2 } as const;
+// Parameter space shown in the plot (θ₁ across, θ₂ up): a wide 2:1 plate.
+export const DOMAIN = { x0: -2, x1: 2, y0: -1, y1: 1 } as const;
 
 // Size of the SVG coordinate system the plot is drawn in.
-export const VIEW = { width: 400, height: 300 } as const;
+export const VIEW = { width: 600, height: 300 } as const;
 
 type Well = { x: number; y: number; s: number; depth: number };
 
-// Negative depth is a hill. One global minimum, two shallower local ones, and
-// a ridge between them so different starting points end in different places.
+// Negative depth is a hill. One global minimum, three shallower local ones,
+// and a ridge between them, so different starting points end in different
+// places.
 const WELLS: Well[] = [
-  { x: 0.62, y: -0.34, s: 0.4, depth: 1.05 },
-  { x: -0.82, y: 0.46, s: 0.3, depth: 0.62 },
-  { x: -0.5, y: -0.66, s: 0.22, depth: 0.4 },
-  { x: 0.02, y: 0.3, s: 0.3, depth: -0.38 },
+  { x: 0.95, y: -0.22, s: 0.4, depth: 1.05 },
+  { x: -1.1, y: 0.3, s: 0.32, depth: 0.62 },
+  { x: -0.3, y: -0.5, s: 0.24, depth: 0.42 },
+  { x: 1.6, y: 0.55, s: 0.2, depth: 0.28 },
+  { x: 0.1, y: 0.35, s: 0.32, depth: -0.4 },
 ];
 
+// A tilted quadratic bowl, so the edges rise, plus a faint ripple.
+const BOWL = { xx: 0.11, yy: 0.3, xy: 0.06 };
+const RIPPLE = { a: 0.035, fx: 2.6, px: 1, fy: 3 };
+
 function surface(x: number, y: number): number {
-  let value = 0.17 * (x * x + 1.35 * y * y) + 0.07 * x * y;
-  value += 0.035 * Math.sin(3 * x + 1) * Math.cos(2.5 * y);
+  let value = BOWL.xx * x * x + BOWL.yy * y * y + BOWL.xy * x * y;
+  value += RIPPLE.a * Math.sin(RIPPLE.fx * x + RIPPLE.px) * Math.cos(RIPPLE.fy * y);
   for (const w of WELLS) {
     const dx = x - w.x;
     const dy = y - w.y;
@@ -39,10 +45,10 @@ function surface(x: number, y: number): number {
 // reads 0 at the global minimum the way a well-fit model's would.
 const FLOOR = (() => {
   let min = Infinity;
-  for (let i = 0; i <= 320; i++) {
-    for (let j = 0; j <= 240; j++) {
-      const x = DOMAIN.x0 + (i / 320) * (DOMAIN.x1 - DOMAIN.x0);
-      const y = DOMAIN.y0 + (j / 240) * (DOMAIN.y1 - DOMAIN.y0);
+  for (let i = 0; i <= 400; i++) {
+    for (let j = 0; j <= 200; j++) {
+      const x = DOMAIN.x0 + (i / 400) * (DOMAIN.x1 - DOMAIN.x0);
+      const y = DOMAIN.y0 + (j / 200) * (DOMAIN.y1 - DOMAIN.y0);
       min = Math.min(min, surface(x, y));
     }
   }
@@ -54,10 +60,10 @@ export function loss(x: number, y: number): number {
 }
 
 export function gradient(x: number, y: number): [number, number] {
-  let gx = 0.34 * x + 0.07 * y;
-  let gy = 0.459 * y + 0.07 * x;
-  gx += 0.105 * Math.cos(3 * x + 1) * Math.cos(2.5 * y);
-  gy -= 0.0875 * Math.sin(3 * x + 1) * Math.sin(2.5 * y);
+  let gx = 2 * BOWL.xx * x + BOWL.xy * y;
+  let gy = 2 * BOWL.yy * y + BOWL.xy * x;
+  gx += RIPPLE.a * RIPPLE.fx * Math.cos(RIPPLE.fx * x + RIPPLE.px) * Math.cos(RIPPLE.fy * y);
+  gy -= RIPPLE.a * RIPPLE.fy * Math.sin(RIPPLE.fx * x + RIPPLE.px) * Math.sin(RIPPLE.fy * y);
   for (const w of WELLS) {
     const dx = x - w.x;
     const dy = y - w.y;
@@ -139,16 +145,22 @@ export function descend(
     if (still >= 12) break;
   }
 
+  // Always finish the drawn path exactly where the optimiser stopped.
+  const end = round(toView(x, y));
+  if (end[0] !== Math.round(px * 10) / 10 || end[1] !== Math.round(py * 10) / 10) {
+    d += `L${end[0].toFixed(1)} ${end[1].toFixed(1)}`;
+  }
+
   return {
     d,
     steps,
     start,
-    end: round(toView(x, y)),
+    end,
     startLoss,
     endLoss: loss(x, y),
   };
 }
 
-/** Where the hero's first run starts: high up, so it has to curve around the
- * ridge on its way down into the global minimum. */
-export const DEFAULT_START: [number, number] = [0.5, 1.1];
+/** Where the first run starts: high in one corner, so it is pulled past the
+ * small well there before it settles in the global minimum. */
+export const DEFAULT_START: [number, number] = [1.55, 0.9];

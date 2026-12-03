@@ -6,7 +6,7 @@ const NEXT = ["Bc4", "Bb5", "d4", "Nc3"];
 
 function Chip({ children }: { children: string }) {
   return (
-    <span className="inline-flex h-6 items-center rounded-[4px] border border-line bg-background px-1.5 font-mono text-xs">
+    <span className="inline-flex h-6 items-center rounded-[4px] border border-line bg-background px-1.5 font-mono text-[0.8125rem]">
       {children}
     </span>
   );
@@ -20,7 +20,7 @@ function Layer({ box, note }: { box: ReactNode; note?: ReactNode }) {
   return (
     <div className={`grid gap-x-5 gap-y-1 sm:items-center ${COLUMNS}`}>
       <div>{box}</div>
-      {note ? <p className="text-xs leading-relaxed text-muted">{note}</p> : null}
+      {note ? <p className="text-[0.875rem] leading-relaxed text-muted">{note}</p> : null}
     </div>
   );
 }
@@ -69,7 +69,7 @@ function CausalMask() {
               width={cell}
               height={cell}
               rx={2}
-              className={col <= row ? "fill-accent/70" : "fill-none stroke-line-strong"}
+              className={col <= row ? "fill-link/55" : "fill-none stroke-line-strong"}
               strokeWidth={1}
             />
           ))}
@@ -83,7 +83,7 @@ function CausalMask() {
 export function TransformerSketch() {
   return (
     <div>
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-dashed border-muted/70 px-3 py-1 text-xs text-muted">
+      <p className="mb-4 inline-flex items-center gap-2 rounded-[3px] border border-dashed border-muted/70 px-2.5 py-0.5 text-[0.875rem] text-muted italic">
         Rough sketch: subject to change as I start implementing it
       </p>
 
@@ -105,11 +105,11 @@ export function TransformerSketch() {
       <Between />
       <Layer
         box={
-          <div className="relative rounded-lg border border-line p-2.5 pt-6">
-            <span className="eyebrow absolute left-3 top-1.5">
+          <div className="relative rounded-[3px] border border-line p-2.5 pt-7">
+            <span className="smallcaps absolute top-1 left-3 text-[0.9375rem] text-muted">
               Transformer block
             </span>
-            <span className="absolute right-3 top-1.5 text-xs italic text-muted">
+            <span className="absolute top-1 right-3 text-[0.9375rem] text-muted italic">
               × N
             </span>
             <Node className="text-center">Masked self-attention</Node>
@@ -142,7 +142,7 @@ export function TransformerSketch() {
                 <Chip>{move}</Chip>
               </span>
             ))}
-            <span className="px-1 text-xs text-muted">…</span>
+            <span className="px-1 text-[0.875rem] text-muted">…</span>
           </div>
         }
         note="A probability for each possible next move. Which one gets played comes next."

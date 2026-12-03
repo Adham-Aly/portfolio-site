@@ -36,7 +36,7 @@ function Steps({ steps }: { steps: Step[] }) {
           <Node variant={step.open ? "open" : "default"}>
             {step.text}
             {step.detail ? (
-              <span className="mt-0.5 block text-xs text-muted">
+              <span className="mt-0.5 block text-[0.875rem] text-muted">
                 {step.detail}
               </span>
             ) : null}
@@ -49,7 +49,7 @@ function Steps({ steps }: { steps: Step[] }) {
 
 function ColumnTitle({ children }: { children: ReactNode }) {
   return (
-    <p className="eyebrow mb-2">
+    <p className="smallcaps mb-2 text-muted">
       {children}
     </p>
   );
@@ -72,7 +72,7 @@ export function SystemOverview() {
           <div className="relative pl-6">
             <div
               aria-hidden="true"
-              className="absolute bottom-5 left-1 top-5 w-4 rounded-l-md border-y border-l border-muted/60"
+              className="absolute bottom-5 left-1 top-5 w-4 rounded-l-[4px] border-y border-l border-muted/60"
             />
             <svg
               aria-hidden="true"
@@ -85,7 +85,7 @@ export function SystemOverview() {
             </svg>
             <Steps steps={PLAYING} />
           </div>
-          <p className="mt-2 pl-6 text-xs leading-relaxed text-muted">
+          <p className="mt-2 pl-6 text-[0.875rem] leading-relaxed text-muted">
             Play it, add the opponent’s reply, and go around again.
           </p>
         </div>

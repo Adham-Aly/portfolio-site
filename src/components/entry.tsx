@@ -1,143 +1,86 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 
-/**
- * A home page section: a sticky label column beside its entries on wide
- * screens, stacked above them on narrow ones.
- */
+/** A home page section: a small-caps heading over its entries. */
 export function Section({
   id,
-  index,
   title,
-  aside,
   children,
 }: {
   id: string;
-  index: string;
   title: string;
-  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="border-t border-line py-12 sm:py-16 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12"
-    >
-      <div className="mb-8 self-start lg:sticky lg:top-24 lg:mb-0">
-        <p className="font-mono text-xs text-accent">{index}</p>
-        <h2
-          id={`${id}-title`}
-          className="mt-1.5 font-serif text-[1.75rem] leading-tight font-normal tracking-[-0.01em]"
-        >
-          {title}
-        </h2>
-        {aside ? <div className="mt-3">{aside}</div> : null}
-      </div>
-      <div className="min-w-0">{children}</div>
+    <section aria-labelledby={`${id}-title`} className="mt-16 sm:mt-24">
+      <h2
+        id={`${id}-title`}
+        className="smallcaps border-b border-line pb-2 text-[1.0625rem] font-semibold"
+      >
+        {title}
+      </h2>
+      <div className="mt-7 space-y-10 sm:mt-9 sm:space-y-12">{children}</div>
     </section>
   );
 }
 
-/** One role, project or work in progress. */
+/**
+ * One role, project or work in progress. The title, its descriptor and the
+ * highlights run in the reading column; dates, stack and links sit in the
+ * margin beside the title on wide screens, and under it on narrow ones.
+ */
 export function Entry({
   title,
   href,
-  aside,
-  meta,
+  subtitle,
+  notes,
   highlights,
 }: {
   title: string;
   // Live link for the title (opens in a new tab).
   href?: string;
-  // Right-hand column: the stack, or the period of a role.
-  aside: ReactNode;
-  meta?: ReactNode;
+  subtitle?: ReactNode;
+  // Margin notes, one per line on wide screens, run together on narrow ones.
+  notes: ReactNode[];
   highlights: string[];
 }) {
   return (
-    <article className="border-b border-line py-9 first:pt-0 last:border-b-0 last:pb-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5">
-        <h3 className="text-lg leading-snug font-semibold tracking-[-0.01em]">
+    <article className="columns">
+      <div>
+        <h3 className="font-semibold">
           {href ? (
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-baseline gap-1.5 rounded-sm transition-colors hover:text-accent"
+              className="underline decoration-line-strong decoration-1 underline-offset-[0.2em] transition-colors hover:text-link hover:decoration-current"
             >
               {title}
-              <ArrowUpRightIcon
-                size={15}
-                className="relative top-0.5 shrink-0 self-center text-muted transition-[transform,color] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-              />
             </a>
           ) : (
             title
           )}
         </h3>
-        {aside}
+        {subtitle ? <p className="text-muted italic">{subtitle}</p> : null}
       </div>
-      {meta ? <p className="mt-1 text-[0.9375rem] text-muted">{meta}</p> : null}
-      <ul className="mt-4 space-y-2.5 text-[0.96875rem] leading-relaxed text-body">
+
+      <ul className="margin mt-1 flex flex-wrap text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1 lg:pt-[0.2rem]">
+        {notes.map((note, index) => (
+          <li
+            key={index}
+            className="not-first:before:mx-[0.3em] not-first:before:content-['·'] lg:not-first:before:content-none"
+          >
+            {note}
+          </li>
+        ))}
+      </ul>
+
+      <ul className="mt-3 list-disc space-y-2 pl-[1.15em] text-body marker:text-line-strong">
         {highlights.map((highlight, index) => (
-          <li key={index} className="relative pl-5 text-pretty">
-            <span
-              aria-hidden="true"
-              className="absolute top-[0.8em] left-0 h-px w-2.5 bg-line-strong"
-            />
+          <li key={index} className="pl-[0.2em] text-pretty">
             {highlight}
           </li>
         ))}
       </ul>
     </article>
-  );
-}
-
-export function Stack({ items }: { items: string[] }) {
-  return (
-    <ul aria-label="Stack" className="flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="rounded-md border border-line bg-surface/60 px-2 py-0.5 font-mono text-[0.6875rem] leading-5 text-muted"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** A small arrow link inside an entry's meta line ("Read more", "Source"). */
-export function MetaLink({
-  href,
-  external = false,
-  children,
-}: {
-  href: string;
-  external?: boolean;
-  children: ReactNode;
-}) {
-  const className =
-    "group inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-accent";
-  const Icon = external ? ArrowUpRightIcon : ArrowRightIcon;
-  const icon = (
-    <Icon
-      size={13}
-      className="text-muted transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-accent"
-    />
-  );
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-      {children}
-      {icon}
-    </a>
-  ) : (
-    <Link href={href} className={className}>
-      {children}
-      {icon}
-    </Link>
   );
 }

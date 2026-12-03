@@ -1,59 +1,38 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeftIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { formatDate, type Post } from "@/lib/posts";
-import { siteConfig } from "@/lib/site";
 import { postJsonLd } from "@/lib/structured-data";
 
-function BackToBlog({ children }: { children: ReactNode }) {
-  return (
-    <Link
-      href="/blog"
-      className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-foreground"
-    >
-      <ArrowLeftIcon
-        size={14}
-        className="transition-transform group-hover:-translate-x-0.5"
-      />
-      {children}
-    </Link>
-  );
-}
-
 /**
- * The frame every post shares: header, structured data, the reading column
- * (children are its blocks; give a figure the `wide` class to break out of
- * it), and the way back.
+ * The frame every post shares: title and date, structured data, the reading
+ * column (children are its blocks; figures span the margin too on wide
+ * screens), and the way back.
  */
 export function PostShell({ post, children }: { post: Post; children: ReactNode }) {
   return (
-    <article className="mx-auto max-w-5xl px-4 sm:px-6">
+    <article className="page">
       <JsonLd data={postJsonLd(post)} />
 
-      <header className="article-grid pt-10 sm:pt-16">
+      <header className="columns">
         <div>
-          <BackToBlog>Blog</BackToBlog>
-          <h1 className="mt-6 font-serif text-[clamp(2.25rem,6vw,3.25rem)] leading-[1.06] font-normal tracking-[-0.02em] text-balance">
+          <h1 className="text-[2.125rem] leading-[1.1] font-normal tracking-[-0.012em] text-balance sm:text-[2.75rem]">
             {post.title}
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-pretty text-muted">{post.excerpt}</p>
-          <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-line py-3 font-mono text-xs text-muted">
-            <span>{siteConfig.name}</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
+          <p className="mt-4 text-muted italic">
             <time dateTime={post.date}>{formatDate(post.date)}</time>
           </p>
         </div>
       </header>
 
-      <div className="article-grid prose mt-10">{children}</div>
+      <div className="columns prose mt-10 sm:mt-12">{children}</div>
 
-      <footer className="article-grid mt-16">
-        <div className="border-t border-line pt-6">
-          <BackToBlog>Back to blog</BackToBlog>
-        </div>
+      <footer className="columns mt-14">
+        <p className="border-t border-line pt-5">
+          <Link href="/blog" className="link">
+            ← Back to blog
+          </Link>
+        </p>
       </footer>
     </article>
   );

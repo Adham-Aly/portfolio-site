@@ -29,13 +29,13 @@ function Option({
   notes: string[];
 }) {
   return (
-    <div className="rounded-md border border-dashed border-muted/70 p-3">
+    <div className="rounded-[3px] border border-dashed border-muted/70 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="text-sm font-bold">{title}</p>
-        <p className="text-xs text-muted">{count} tokens</p>
+        <p className="text-[0.875rem] text-muted">{count} tokens</p>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-1">{tokens}</div>
-      <ul className="mt-2.5 space-y-0.5 text-xs leading-relaxed text-muted">
+      <ul className="mt-2.5 space-y-0.5 text-[0.875rem] leading-relaxed text-muted">
         {notes.map((note) => (
           <li key={note} className="flex gap-2">
             <span aria-hidden="true">·</span>
@@ -59,26 +59,26 @@ export function GameToTokens() {
             fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
             label="Chess position after 1. e4 e5 2. Nf3 Nc6."
           />
-          <p className="mt-1.5 text-center text-xs text-muted">What you see</p>
+          <p className="mt-1.5 text-center text-[0.875rem] text-muted">What you see</p>
         </div>
 
         <Arrow className="rotate-90 sm:rotate-0 sm:self-center sm:-mt-5" />
 
         <div className="flex w-full flex-col sm:flex-1">
-          <div className="flex flex-1 items-center justify-center rounded-md border border-line bg-surface px-4 py-5 font-mono text-base">
+          <div className="flex flex-1 items-center justify-center rounded-[3px] border border-line bg-surface px-4 py-5 font-mono text-[0.9375rem]">
             {MOVE_TEXT}
           </div>
-          <p className="mt-1.5 text-center text-xs text-muted">
+          <p className="mt-1.5 text-center text-[0.875rem] text-muted">
             What the model sees: no board, just text
           </p>
         </div>
       </div>
 
       <div className="mt-6 flex items-baseline justify-between gap-4">
-        <p className="eyebrow">
+        <p className="smallcaps text-muted">
           Two ways to tokenize it
         </p>
-        <p className="text-xs italic text-muted">undecided</p>
+        <p className="text-[0.875rem] italic text-muted">undecided</p>
       </div>
 
       <div className="mt-2 space-y-2.5">

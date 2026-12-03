@@ -1,9 +1,9 @@
-The fonts in this folder are used only to render the Open Graph card
-(src/app/opengraph-image.tsx). They are static instances of:
+Static instances of Source Serif 4, used only to render the Open Graph card
+(src/app/opengraph-image.tsx); the site itself loads the variable fonts in
+src/app/fonts/.
 
-Newsreader: Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader)
-JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Instrument Sans: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Source is a trademark of Adobe in the United States and/or other countries.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
