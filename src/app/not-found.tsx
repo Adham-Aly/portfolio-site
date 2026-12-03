@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackIcon } from "@/components/pixel-icons";
 
 // Next.js already marks not-found responses noindex.
 export const metadata: Metadata = {
@@ -15,8 +16,9 @@ export default function NotFound() {
         </h1>
         <p className="mt-4 text-muted">This page could not be found.</p>
         <p className="mt-8">
-          <Link href="/" className="link">
-            ← Home
+          <Link href="/" className="pixel-button">
+            <BackIcon />
+            Home
           </Link>
         </p>
       </div>

@@ -237,22 +237,103 @@ a.link:hover {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* A button that reads as a link in running text. */
-.link-button {
-  color: var(--link);
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in oklab, var(--link) 35%, transparent);
-  text-underline-offset: 0.18em;
+/*
+ * Buttons: a paper face with a hairline ink edge, set in small caps, resting
+ * on a shadow cast down and to the right in the same 2 px ordered dither as
+ * the figure and the backdrop. Hover lifts the face off its shadow; pressing
+ * pushes it down into it. The shadow is held still while the face moves, and
+ * both move in whole steps, like a sprite.
+ */
+.pixel-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0.125rem 0.85rem;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 80ms steps(2, end);
 }
 
-.link-button:hover {
-  text-decoration-color: currentColor;
+/* The face. */
+.pixel-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  border: 1px solid var(--ink);
 }
 
-.link-button:disabled {
+/* The shadow: a 50% checkerboard of 2 px cells. */
+.pixel-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  translate: 4px 4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%2344433f' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E")
+    0 0 / 4px 4px;
+  transition: translate 80ms steps(2, end);
+}
+
+@media (hover: hover) {
+  .pixel-button:hover:not(:disabled) {
+    translate: -2px -2px;
+    color: var(--link);
+  }
+
+  .pixel-button:hover:not(:disabled)::after {
+    translate: 6px 6px;
+  }
+}
+
+.pixel-button:active:not(:disabled) {
+  translate: 2px 2px;
+  color: var(--link);
+}
+
+.pixel-button:active:not(:disabled)::after {
+  translate: 2px 2px;
+}
+
+.pixel-button:focus-visible {
+  outline-offset: 6px;
+  border-radius: 0;
+}
+
+.pixel-button:disabled {
   color: var(--ink-3);
   cursor: default;
-  text-decoration-color: transparent;
+}
+
+.pixel-button:disabled::before {
+  border-color: var(--rule-strong);
+}
+
+.pixel-button:disabled::after {
+  opacity: 0.3;
+}
+
+/* Pixel-art glyphs (src/components/pixel-icons.tsx). */
+.pixel-icon {
+  flex: none;
+  shape-rendering: crispEdges;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-button,
+  .pixel-button::after {
+    transition: none;
+  }
 }
