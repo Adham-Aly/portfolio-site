@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[22016,["/design-vetting/snapshots/09/_next/static/chunks/1bajcjxp7h991.js"],""]
+3:I[97367,["/design-vetting/snapshots/09/_next/static/chunks/05-c3ty_6dwfk.js","/design-vetting/snapshots/09/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"pt-14 text-center sm:pt-20","children":[["$","h1",null,{"className":"font-display text-[2.5rem] leading-none sm:text-[3rem]","children":"Page not found"}],["$","p",null,{"className":"mt-4 italic text-ink-2","children":"There’s nothing at this address."}],["$","p",null,{"className":"mt-8","children":["$","$L2",null,{"href":"/","className":"link","children":"Back to home"}]}]]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"09-5d14de0a167b"}
+5:null

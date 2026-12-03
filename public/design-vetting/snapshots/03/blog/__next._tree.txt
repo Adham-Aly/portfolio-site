@@ -1,0 +1,4 @@
+:HL["/design-vetting/snapshots/03/_next/static/chunks/0v44bl2wh-uc3.css","style"]
+:HL["/design-vetting/snapshots/03/_next/static/media/Literata_Italic_Variable-s.p.1an1txtstwtoa.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/03/_next/static/media/Literata_Variable-s.p.3pwbkyn6g55o2.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"03-5061aac7c5d0"}

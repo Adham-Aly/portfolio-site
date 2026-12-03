@@ -1,0 +1,4 @@
+:HL["/design-vetting/snapshots/05/_next/static/chunks/0_psbpuosr1f6.css","style"]
+:HL["/design-vetting/snapshots/05/_next/static/media/SourceSerif4_Italic-s.p.2zv6hyuq1zuhj.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/05/_next/static/media/SourceSerif4_Roman-s.p.1i3gzb8v7po34.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}},"staleTime":300,"buildId":"05-d256b592fb41"}

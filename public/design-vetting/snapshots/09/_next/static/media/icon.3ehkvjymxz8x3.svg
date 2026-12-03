@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    path { fill: #161616; }
+    @media (prefers-color-scheme: dark) { path { fill: #e7e5e1; } }
+  </style>
+  <!-- ∇, the gradient operator. -->
+  <path fill-rule="evenodd" d="M3.00 5.00L29.00 5.00L16.00 28.00Z M10.44 7.60L17.84 20.68L25.23 7.60Z"/>
+</svg>

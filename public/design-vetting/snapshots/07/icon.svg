@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <!-- ∇, the gradient operator, from New Computer Modern Math Bold. -->
+  <style>
+    path { fill: #141414; }
+    @media (prefers-color-scheme: dark) { path { fill: #e6e4df; } }
+  </style>
+  <path transform="translate(-13.5 849) scale(1 -1)" d="M952 685C952 697 939 698 927 698H95C85 698 75 696 75 686C75 681 75 680 86 661L466 27C481 3 492 0 515 0C545 0 552 11 567 37L944 665C952 678 952 681 952 685ZM829 577 566 138H565L302 577Z"/>
+</svg>

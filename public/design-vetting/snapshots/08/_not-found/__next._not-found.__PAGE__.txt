@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[22016,["/design-vetting/snapshots/08/_next/static/chunks/3rdqn8rx95pw7.js"],""]
+3:I[97367,["/design-vetting/snapshots/08/_next/static/chunks/05-c3ty_6dwfk.js","/design-vetting/snapshots/08/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"mx-auto box-content max-w-[calc(var(--text)+var(--gutter)+var(--margin))] px-5 sm:px-10 ","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"pt-8 text-[0.9375rem] sm:pt-10","children":["$","ol",null,{"className":"flex flex-wrap items-baseline gap-x-2 text-muted","children":[["$","li",null,{"children":["$","$L2",null,{"href":"/","className":"text-foreground","children":"Adham Aly"}]}],null]}]}],["$","div",null,{"className":"mt-14 max-w-(--text) sm:mt-20","children":[["$","h1",null,{"className":"text-[2.75rem] leading-none font-semibold tracking-[-0.02em] sm:text-[3.5rem]","children":"Page not found"}],["$","p",null,{"className":"mt-6","children":["$","$L2",null,{"href":"/","children":"Back home"}]}]]}]]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"08-d27f2a36baf2"}
+5:null

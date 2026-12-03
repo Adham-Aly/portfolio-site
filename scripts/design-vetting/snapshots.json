@@ -1,0 +1,42 @@
+{
+  "design/01": {
+    "commit": "febb3f058f3cc7be9414c421d51f44c010d43eff",
+    "subject": "Rework the design as a typeset research notebook"
+  },
+  "design/02": {
+    "commit": "6beae03ef2dc559a68285558f996b9881803297d",
+    "subject": "Rework the design as a typeset technical report"
+  },
+  "design/03": {
+    "commit": "5061aac7c5d03f692d3c849c33790df461cb7ec1",
+    "subject": "Rework the design as a typeset page instead of a generated landing page"
+  },
+  "design/04": {
+    "commit": "816faa05a916b02045925227484d7a1bb4187344",
+    "subject": "Rework the design as a typeset document"
+  },
+  "design/05": {
+    "commit": "d256b592fb4132184c21bad22d940de8c4e95123",
+    "subject": "Rework the design to read as authored rather than generated"
+  },
+  "design/06": {
+    "commit": "1ce13d125bcfda3d84e3e2858bdbc6cd9d7a4dbb",
+    "subject": "Rework the design as a typeset document"
+  },
+  "design/07": {
+    "commit": "39977532704d0030e7920efca3f0049c3e5706cf",
+    "subject": "Retypeset the site as a preprint"
+  },
+  "design/08": {
+    "commit": "d27f2a36baf249ce390f6af6b58f8d1dc455635e",
+    "subject": "Rework the design as a typeset document, removing generative-design tropes"
+  },
+  "design/09": {
+    "commit": "5d14de0a167ba67f06ad2bb7bdd18fa6343047e3",
+    "subject": "Rework the design as a typeset preprint"
+  },
+  "design/10": {
+    "commit": "d6abf5cdda2ebb27c29cbd65012f65804dc66dc6",
+    "subject": "Rework the design into a plain, typographic one"
+  }
+}

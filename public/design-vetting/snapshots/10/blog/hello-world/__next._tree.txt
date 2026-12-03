@@ -1,0 +1,4 @@
+:HL["/design-vetting/snapshots/10/_next/static/chunks/0tczxxgzyc1wi.css","style"]
+:HL["/design-vetting/snapshots/10/_next/static/media/schibsted_grotesk_italic-s.p.2npare_8y19fg.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/design-vetting/snapshots/10/_next/static/media/schibsted_grotesk_roman-s.p.1h54jnsihsgqq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"hello-world","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"10-d6abf5cdda2e"}

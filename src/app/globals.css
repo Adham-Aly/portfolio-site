@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Temporary (design vetting): keep the embedded snapshots out of class detection. */
+@source not "../../public/design-vetting";
+@source not "../../scripts/design-vetting";
 
 :root {
   --background: #f4f1e9; /* warm pale ivory */
