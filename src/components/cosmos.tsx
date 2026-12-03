@@ -10,6 +10,11 @@ import { useEffect, useRef } from "react";
  * Kepler's rate (inner ones quicker), slowly enough to feel still at a
  * glance.
  *
+ * Across the page from it, in the left margin, a small neural network trains
+ * just as unhurriedly: a forward pass flows through it layer by layer, then
+ * gradients flow back in the sun's warmer colour, and after a pause it goes
+ * again, its weights a little different each time.
+ *
  * It redraws about fifteen times a second, never while the tab is hidden,
  * and not at all (one still frame) for visitors who prefer reduced motion.
  */
@@ -45,6 +50,9 @@ type Layout = {
   tilt: number;
   flatten: number;
   giant: { x: number; y: number; radius: number };
+  // The network's box (its left edge, vertical centre and size), in px, or
+  // null where there's no margin to put it in.
+  network: { x: number; y: number; width: number; height: number } | null;
 };
 
 function layoutFor(width: number, height: number): Layout {
@@ -56,6 +64,7 @@ function layoutFor(width: number, height: number): Layout {
       tilt: -0.2,
       flatten: 0.33,
       giant: { x: Math.max(40, (width - 864) / 2 - 190), y: height * 0.8, radius: 46 * scale },
+      network: networkBox(width, height),
     };
   }
   // Phones and tablets: the system tucks into the top corner, mostly off the
@@ -67,8 +76,46 @@ function layoutFor(width: number, height: number): Layout {
     tilt: -0.42,
     flatten: 0.36,
     giant: { x: -26, y: height * 0.9, radius: 40 },
+    // No margin for the network here: a corner of it would only read as noise.
+    network: null,
   };
 }
+
+// The network sits in the left margin, between the header and the giant,
+// wherever the margin can hold it whole, clear of the reading column (from
+// about 1260 px up).
+function networkBox(width: number, height: number) {
+  const margin = (width - 864) / 2;
+  const w = Math.min(240, Math.max(150, margin * 0.66), margin - 56);
+  if (w < 140) return null;
+  // A little left of the margin's middle, so the output layer stays clear of
+  // the fade over the reading column.
+  const centre = Math.max(w / 2 + 36, margin * 0.42);
+  return { x: centre - w / 2, y: Math.max(height * 0.42, 260), width: w, height: w * 0.82 };
+}
+
+// The network: layer sizes, and the timing of its cycle, in seconds. Each
+// layer-to-layer hop takes about as long as the innermost planet takes to
+// cover a few times its own width.
+const LAYERS = [3, 4, 4, 2];
+const HOPS = LAYERS.length - 1;
+const LEAD = 1.2; // from a layer lighting up to its signals setting off
+const HOP = 3.4;
+const HOLD = 2.6; // between the forward and backward passes
+const REST = 4.5; // after the backward pass, before the next forward one
+const BACKWARD = LEAD + HOPS * HOP + HOLD; // when the backward pass starts
+const CYCLE = BACKWARD + LEAD + HOPS * HOP + REST;
+
+/** When the forward pass sets off along the hop out of `layer`. */
+const forwardHop = (layer: number) => LEAD + layer * HOP;
+/** When the backward pass sets off along the hop into `layer`. */
+const backwardHop = (layer: number) => BACKWARD + LEAD + (HOPS - 1 - layer) * HOP;
+// A signal's head reaches the far node about three quarters of the way
+// through its hop (the rest is its tail draining in).
+const ARRIVAL = 0.75 * HOP;
+const forwardArrival = (layer: number) => (layer === 0 ? 0 : forwardHop(layer - 1) + ARRIVAL);
+const backwardArrival = (layer: number) =>
+  layer === HOPS ? BACKWARD : backwardHop(layer) + ARRIVAL;
 
 // Pseudo-random numbers from a fixed seed, so the sky is the same every visit
 // and between server and client (only the client ever draws it, but a
@@ -122,6 +169,9 @@ export function Cosmos() {
       sunHalo: pack(SUN, 0.55),
       star: pack(STAR),
       starFaint: pack(STAR, 0.5),
+      edge: pack(ORBIT, 0.65),
+      nodeRim: pack(BODY_RIM),
+      grad: pack(SUN, 0.85),
     };
 
     function plot(x: number, y: number, color: number) {
@@ -266,9 +316,129 @@ export function Cosmos() {
       }
     }
 
+    // How lit a node is (0–1) `since` seconds after a pass reached it: a short
+    // rise, then a long, slow fade.
+    function glow(since: number) {
+      if (since < 0) return 0;
+      if (since < 0.8) return since / 0.8;
+      return Math.exp(-(since - 0.8) / 5);
+    }
+
+    // A signal on its way along an edge: a short dithered streak whose head
+    // runs from (x0, y0) to (x1, y1) as `progress` goes 0 → 1, with its tail
+    // draining into the far end.
+    function drawSignal(
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      progress: number,
+      strength: number,
+      color: number,
+    ) {
+      const tail = 7;
+      const length = Math.hypot(x1 - x0, y1 - y0);
+      const head = progress * (length + tail);
+      for (let s = Math.max(0, Math.floor(head - tail)); s <= Math.min(length, head); s++) {
+        const px = Math.round(x0 + ((x1 - x0) * s) / length);
+        const py = Math.round(y0 + ((y1 - y0) * s) / length);
+        const density = strength * Math.pow(1 - (head - s) / tail, 1.4);
+        if (density > bayer(px, py)) plot(px, py, color);
+      }
+    }
+
+    // A node: a faint ring, filled in dither as each pass lights it. The
+    // gradient's dither fills in over the forward pass's, so one colour gives
+    // way to the other a pixel at a time.
+    function drawNode(cx: number, cy: number, r: number, forward: number, backward: number) {
+      const span = Math.ceil(r);
+      for (let j = -span; j <= span; j++) {
+        for (let i = -span; i <= span; i++) {
+          const d = Math.hypot(i, j) / r;
+          if (d > 1) continue;
+          const px = Math.round(cx + i);
+          const py = Math.round(cy + j);
+          const threshold = bayer(px, py);
+          if (backward * 0.9 > threshold) plot(px, py, colors.grad);
+          else if (forward * 0.85 > threshold) plot(px, py, colors.body);
+          else if (d > 1 - 1.2 / r) plot(px, py, colors.nodeRim);
+        }
+      }
+    }
+
+    function drawNetwork(time: number) {
+      const box = layout.network;
+      if (!box) return;
+      const cycle = Math.floor(time / CYCLE);
+      const t = time - cycle * CYCLE;
+      // How strongly a node fires, or how large its gradient is, in a given
+      // cycle: different every time, the same whenever it's asked.
+      const strength = (n: number, node: number, kind: number) =>
+        seeded(((n * 64 + node) << 1) + kind + 0x6e7)();
+      const r = Math.max(2.5, (10 * box.width) / 210 / CELL);
+      const gap = box.width / HOPS / CELL;
+      const pitch = box.height / (Math.max(...LAYERS) - 1) / CELL;
+
+      let index = 0;
+      const nodes = LAYERS.map((count, layer) =>
+        Array.from({ length: count }, (_, i) => {
+          const id = index++;
+          // A node can still be fading from the last cycle as this one starts.
+          const lit = (at: number, kind: number) =>
+            Math.max(
+              (0.4 + 0.6 * strength(cycle, id, kind)) * glow(t - at),
+              (0.4 + 0.6 * strength(cycle - 1, id, kind)) * glow(t + CYCLE - at),
+            );
+          return {
+            x: box.x / CELL + layer * gap,
+            y: box.y / CELL + (i - (count - 1) / 2) * pitch,
+            forward: lit(forwardArrival(layer), 0),
+            backward: lit(backwardArrival(layer), 1),
+          };
+        }),
+      );
+
+      const weights = seeded(0x3e1 + cycle);
+      for (let layer = 0; layer < HOPS; layer++) {
+        // How far each pass has got along this hop (outside 0–1: not on it).
+        const forward = (t - forwardHop(layer)) / HOP;
+        const backward = (t - backwardHop(layer)) / HOP;
+        for (const a of nodes[layer]) {
+          for (const b of nodes[layer + 1]) {
+            const weight = 0.35 + 0.65 * weights();
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const length = Math.hypot(dx, dy);
+            // From rim to rim, a pixel clear of each node.
+            const inset = (r + 1) / length;
+            const x0 = a.x + dx * inset;
+            const y0 = a.y + dy * inset;
+            const x1 = b.x - dx * inset;
+            const y1 = b.y - dy * inset;
+            // A dot every 3 art pixels, like the orbits.
+            const steps = Math.floor((length - 2 * (r + 1)) / 3);
+            for (let i = 0; i <= steps; i++) {
+              plot(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, colors.edge);
+            }
+            if (forward > 0 && forward < 1) {
+              drawSignal(x0, y0, x1, y1, forward, weight, colors.body);
+            }
+            if (backward > 0 && backward < 1) {
+              drawSignal(x1, y1, x0, y0, backward, weight, colors.grad);
+            }
+          }
+        }
+      }
+
+      for (const layer of nodes) {
+        for (const node of layer) drawNode(node.x, node.y, r, node.forward, node.backward);
+      }
+    }
+
     function draw(time: number) {
       pixels.fill(0);
       drawStars(time);
+      drawNetwork(time);
       layout.orbits.forEach(drawOrbit);
 
       // Bodies sorted back to front, so near ones pass in front of the sun.
