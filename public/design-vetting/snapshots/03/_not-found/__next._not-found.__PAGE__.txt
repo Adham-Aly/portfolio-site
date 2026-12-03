@@ -1,6 +1,0 @@
-1:"$Sreact.fragment"
-2:I[22016,["/design-vetting/snapshots/03/_next/static/chunks/28w2xej5u2do_.js"],""]
-3:I[97367,["/design-vetting/snapshots/03/_next/static/chunks/05-c3ty_6dwfk.js","/design-vetting/snapshots/03/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
-4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"sheet","children":["$","header",null,{"className":"pt-14 sm:pt-20 lg:pt-24","children":[["$","h1",null,{"className":"text-[2.5rem] leading-[1.08] font-normal tracking-[-0.015em] sm:text-[3.25rem]","children":"Page not found"}],["$","p",null,{"className":"mt-5 text-[1.1875rem] leading-[1.5] text-soft sm:text-[1.25rem]","children":"There’s nothing at this address."}],["$","p",null,{"className":"mt-6","children":["$","$L2",null,{"href":"/","children":"Back to the home page"}]}]]}]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"03-5061aac7c5d0"}
-5:null

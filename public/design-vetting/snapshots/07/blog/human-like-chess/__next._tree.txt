@@ -1,6 +1,0 @@
-:HL["/design-vetting/snapshots/07/_next/static/chunks/0s9grjdn4b9iy.css","style"]
-:HL["/design-vetting/snapshots/07/_next/static/media/ncm_bold-s.p.1secpxztdcicu.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/design-vetting/snapshots/07/_next/static/media/ncm_book-s.p.0-iglb0x_kd4v.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/design-vetting/snapshots/07/_next/static/media/ncm_book_italic-s.p.1ansvitkzefnl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/design-vetting/snapshots/07/_next/static/media/ncm_mono.p.0_64ip-i_wz45.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"blog","param":null,"prefetchHints":0,"slots":{"children":{"name":"human-like-chess","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"07-39977532704d"}
