@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-/** A numbered figure with a caption, set off from the surrounding prose. */
+/**
+ * A numbered figure on its own panel, wider than the reading column on large
+ * screens, with its caption set back under the text column.
+ */
 export function Figure({
   number,
   caption,
@@ -11,10 +14,14 @@ export function Figure({
   children: ReactNode;
 }) {
   return (
-    <figure className="py-4">
-      {children}
-      <figcaption className="mt-4 text-sm leading-relaxed text-muted">
-        <span className="font-bold text-foreground">Figure {number}.</span>{" "}
+    <figure className="wide mx-auto w-full max-w-[52rem]">
+      <div className="rounded-2xl border border-line bg-panel p-4 font-sans text-base leading-normal sm:p-7">
+        {children}
+      </div>
+      <figcaption className="mx-auto mt-4 max-w-[42rem] font-sans text-sm leading-relaxed text-pretty text-muted">
+        <span className="mr-2 font-mono text-[0.6875rem] tracking-[0.08em] text-accent uppercase">
+          Fig. {number}
+        </span>
         {caption}
       </figcaption>
     </figure>

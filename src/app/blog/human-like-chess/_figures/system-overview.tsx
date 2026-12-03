@@ -49,7 +49,7 @@ function Steps({ steps }: { steps: Step[] }) {
 
 function ColumnTitle({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-2 text-xs uppercase tracking-[0.08em] text-muted">
+    <p className="eyebrow mb-2">
       {children}
     </p>
   );

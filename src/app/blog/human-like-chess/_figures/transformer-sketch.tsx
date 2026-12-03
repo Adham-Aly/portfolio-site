@@ -69,7 +69,7 @@ function CausalMask() {
               width={cell}
               height={cell}
               rx={2}
-              className={col <= row ? "fill-muted/70" : "fill-none stroke-line"}
+              className={col <= row ? "fill-accent/70" : "fill-none stroke-line-strong"}
               strokeWidth={1}
             />
           ))}
@@ -106,7 +106,7 @@ export function TransformerSketch() {
       <Layer
         box={
           <div className="relative rounded-lg border border-line p-2.5 pt-6">
-            <span className="absolute left-3 top-1.5 text-[0.6875rem] uppercase tracking-[0.08em] text-muted">
+            <span className="eyebrow absolute left-3 top-1.5">
               Transformer block
             </span>
             <span className="absolute right-3 top-1.5 text-xs italic text-muted">

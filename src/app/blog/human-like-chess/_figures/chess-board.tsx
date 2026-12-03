@@ -1,7 +1,9 @@
 import { piecePaths, type PieceCode } from "./pieces";
 
-const LIGHT_SQUARE = "#e9e1cf";
-const DARK_SQUARE = "#c8b99b";
+// Squares follow the theme (slightly dimmer in dark mode); the pieces keep
+// their print colours so the set reads the same on either board.
+const LIGHT_SQUARE = "var(--board-light)";
+const DARK_SQUARE = "var(--board-dark)";
 const WHITE_PIECE = "#fbf9f4";
 const INK = "#1c1b18";
 

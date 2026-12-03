@@ -75,7 +75,7 @@ export function GameToTokens() {
       </div>
 
       <div className="mt-6 flex items-baseline justify-between gap-4">
-        <p className="text-xs uppercase tracking-[0.08em] text-muted">
+        <p className="eyebrow">
           Two ways to tokenize it
         </p>
         <p className="text-xs italic text-muted">undecided</p>

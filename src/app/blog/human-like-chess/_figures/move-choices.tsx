@@ -6,8 +6,8 @@ import { ChessBoard } from "./chess-board";
 // moves leave of 100%. The engine's choice is the Lichess cloud evaluation's
 // top line (depth 50).
 const BANDS = [
-  { key: "low", label: "Rated 1200–1399", games: "2.6M games", color: "#bd5b3a" },
-  { key: "high", label: "Rated 2000–2199", games: "290K games", color: "#24689c" },
+  { key: "low", label: "Rated 1200–1399", games: "2.6M games", color: "var(--band-low)" },
+  { key: "high", label: "Rated 2000–2199", games: "290K games", color: "var(--band-high)" },
 ] as const;
 
 const MOVES: {
@@ -95,7 +95,10 @@ export function MoveChoices() {
           ))}
         </div>
 
-        <table className="sr-only">
+        {/* The wrapper carries sr-only: a table ignores the 1px width that
+            sr-only sets and would widen the page on narrow screens. */}
+        <div className="sr-only">
+        <table>
           <caption>
             Share of games in which White played each move, by rating band
           </caption>
@@ -123,6 +126,7 @@ export function MoveChoices() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

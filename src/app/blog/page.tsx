@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { PageHeader } from "@/components/page-header";
-import { blogDescription, posts, formatDate } from "@/lib/posts";
+import { PostList } from "@/components/post-list";
+import { blogDescription } from "@/lib/posts";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { blogJsonLd } from "@/lib/structured-data";
@@ -24,37 +23,20 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  const sortedPosts = [...posts].sort((a, b) => (a.date < b.date ? 1 : -1));
-
   return (
-    <div>
+    <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <JsonLd data={blogJsonLd(blogDescription)} />
 
-      <PageHeader title="Blog" nav="home" />
+      <header className="pt-12 pb-10 sm:pt-20 sm:pb-14">
+        <h1 className="font-serif text-[clamp(3rem,10vw,5.25rem)] leading-[0.95] font-normal tracking-[-0.025em]">
+          Blog
+        </h1>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+          Notes, writing, and the occasional deep dive.
+        </p>
+      </header>
 
-      <p className="mt-3 text-muted">
-        Notes, writing, and the occasional deep dive.
-      </p>
-
-      <div className="mt-8 space-y-6">
-        {sortedPosts.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className="group block"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-              <span className="underline-offset-4 group-hover:underline">
-                {post.title}
-              </span>
-              <time dateTime={post.date} className="text-sm text-muted">
-                {formatDate(post.date)}
-              </time>
-            </div>
-            <p className="mt-1 leading-relaxed text-muted">{post.excerpt}</p>
-          </Link>
-        ))}
-      </div>
+      <PostList />
     </div>
   );
 }
