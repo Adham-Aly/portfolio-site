@@ -131,7 +131,7 @@ export function Landscape() {
           aria-describedby="landscape-help"
           tabIndex={status === "ready" ? 0 : -1}
           onKeyDown={onKeyDown}
-          className={`absolute inset-0 touch-pan-y transition-opacity duration-700 select-none focus-visible:outline-offset-4 ${
+          className={`absolute inset-0 touch-pan-y transition-opacity duration-700 select-none motion-reduce:transition-none focus-visible:outline-offset-4 ${
             status === "ready" ? "opacity-100" : "opacity-0"
           }`}
         />
