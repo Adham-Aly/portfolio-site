@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { DiagramSvg } from "@/components/landscape/diagram-svg";
 import { blockDiagram } from "@/lib/block-diagram";
+import { INK, OPTIMIZER_COLORS, PAPER } from "@/lib/landscape-palette";
 import { ogImageAlt, ogImageSize } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { createTerrain } from "@/lib/terrain";
@@ -14,12 +16,11 @@ export const contentType = "image/png";
 
 // The palette, duplicated from globals.css because satori resolves styles at
 // build time and never sees the stylesheet's custom properties.
-const paper = "#fdfdfb";
-const ink = "#1c1c1a";
+const paper = PAPER;
+const ink = INK;
 const ink2 = "#44433f";
 const ink3 = "#6b6a64";
-const adam = "#1f77b4";
-const sgd = "#d9650f";
+const { adam, sgd } = OPTIMIZER_COLORS;
 
 // The home page draws a new surface every visit; the card always shows this
 // one, picked because both optimisers take visibly different routes on it.
@@ -82,66 +83,7 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center" }}>
-          <svg
-            width={diagram.width}
-            height={diagram.height}
-            viewBox={`-4 -4 ${diagram.width + 8} ${diagram.height + 8}`}
-          >
-            {diagram.slices.map(({ fill, line }, i) => (
-              <g key={i}>
-                <path d={fill} fill={paper} />
-                <path
-                  d={line}
-                  fill="none"
-                  stroke={ink}
-                  strokeWidth={1}
-                  strokeOpacity={0.42}
-                  strokeLinejoin="round"
-                />
-              </g>
-            ))}
-            {diagram.walls.map((d, i) => (
-              <path
-                key={i}
-                d={d}
-                fill="none"
-                stroke={ink}
-                strokeWidth={1.4}
-                strokeOpacity={0.85}
-                strokeLinejoin="round"
-              />
-            ))}
-            {(["sgd", "adam"] as const).map((optimizer) => (
-              <path
-                key={optimizer}
-                d={diagram.paths[optimizer]}
-                fill="none"
-                stroke={optimizer === "adam" ? adam : sgd}
-                strokeWidth={3.4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ))}
-            {(["sgd", "adam"] as const).map((optimizer) => (
-              <circle
-                key={optimizer}
-                cx={diagram.ends[optimizer][0]}
-                cy={diagram.ends[optimizer][1]}
-                r={6.5}
-                fill={optimizer === "adam" ? adam : sgd}
-                stroke={ink}
-                strokeWidth={1.5}
-              />
-            ))}
-            <circle
-              cx={diagram.starts[0]}
-              cy={diagram.starts[1]}
-              r={6}
-              fill={paper}
-              stroke={ink}
-              strokeWidth={2}
-            />
-          </svg>
+          <DiagramSvg diagram={diagram} />
         </div>
       </div>
     ),

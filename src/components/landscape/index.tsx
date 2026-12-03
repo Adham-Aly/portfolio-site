@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { createTerrain, type Optimizer, type Run } from "@/lib/terrain";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { blockDiagram } from "@/lib/block-diagram";
+import { createTerrain, showcaseStart, type Optimizer, type Run } from "@/lib/terrain";
+import { DiagramSvg } from "./diagram-svg";
 import type { Landscape as Scene, LandscapeCallbacks, RunProgress } from "./scene";
 
 const OPTIMIZERS: { key: Optimizer; name: string }[] = [
@@ -14,12 +16,21 @@ const format = (value: number) => Math.max(0, value).toFixed(2);
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
+const describe = (step: number, startLoss: number, loss: number) =>
+  `${step} ${step === 1 ? "step" : "steps"}, loss ${format(startLoss)} → ${format(loss)}`;
+
+const summarise = (runs: Record<Optimizer, Run>) =>
+  OPTIMIZERS.map(
+    ({ key, name }) => `${name}: ${describe(runs[key].steps, runs[key].startLoss, runs[key].endLoss)}.`,
+  ).join(" ");
+
 type Status = "loading" | "ready" | "unsupported";
 
 /**
  * The home page figure: Adam and SGD descending a loss surface that is
  * generated afresh on every visit. The three.js scene is loaded after the
- * page, so it never holds up the first paint.
+ * page, so it never holds up the first paint. Where it can't run (no WebGL,
+ * or only a software renderer), a still drawing of a surface stands in.
  */
 export function Landscape() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -32,6 +43,16 @@ export function Landscape() {
   const [status, setStatus] = useState<Status>("loading");
   // Announced to screen readers when a run settles.
   const [summary, setSummary] = useState("");
+  // The surface for the still drawing, when the live figure can't run.
+  const [stillSeed, setStillSeed] = useState<number | null>(null);
+  const still = useMemo(
+    () => {
+      if (stillSeed === null) return null;
+      const terrain = createTerrain(stillSeed);
+      return blockDiagram(terrain, { start: showcaseStart(terrain) });
+    },
+    [stillSeed],
+  );
 
   useEffect(() => {
     const host = hostRef.current;
@@ -42,9 +63,6 @@ export function Landscape() {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const describe = (step: number, startLoss: number, loss: number) =>
-      `${step} ${step === 1 ? "step" : "steps"}, loss ${format(startLoss)} → ${format(loss)}`;
-
     const onProgress = (progress: RunProgress, runs: Record<Optimizer, Run>) => {
       for (const { key } of OPTIMIZERS) {
         const node = readouts[key];
@@ -54,13 +72,11 @@ export function Landscape() {
       }
     };
 
-    const onFinish = (runs: Record<Optimizer, Run>) => {
-      setSummary(
-        OPTIMIZERS.map(
-          ({ key, name }) =>
-            `${name}: ${describe(runs[key].steps, runs[key].startLoss, runs[key].endLoss)}.`,
-        ).join(" "),
-      );
+    const onFinish = (runs: Record<Optimizer, Run>) => setSummary(summarise(runs));
+
+    const fallBack = () => {
+      setStatus("unsupported");
+      setStillSeed(newSeed());
     };
 
     const onLabels: LandscapeCallbacks["onLabels"] = (positions) => {
@@ -87,12 +103,13 @@ export function Landscape() {
           );
           setStatus("ready");
         } catch {
-          // No WebGL (disabled, blocklisted GPU, or a very old browser).
-          setStatus("unsupported");
+          // No WebGL (disabled, blocklisted GPU, software only, or a very
+          // old browser).
+          fallBack();
         }
       })
       .catch(() => {
-        if (!disposed) setStatus("unsupported");
+        if (!disposed) fallBack();
       });
 
     return () => {
@@ -118,6 +135,11 @@ export function Landscape() {
       event.preventDefault();
       scene.rotate(...moves[event.key]);
     }
+  }
+
+  function newSurface() {
+    if (status === "unsupported") setStillSeed(newSeed());
+    else sceneRef.current?.setTerrain(createTerrain(newSeed()));
   }
 
   return (
@@ -147,9 +169,18 @@ export function Landscape() {
         </span>
 
         {status === "unsupported" ? (
-          <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-muted italic">
-            This figure needs WebGL, which this browser has turned off.
-          </p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-2">
+            {still ? (
+              <DiagramSvg
+                diagram={still}
+                title="A randomly generated loss surface with the paths Adam and SGD take down it"
+                className="h-auto max-h-[85%] w-auto max-w-[92%]"
+              />
+            ) : null}
+            <p className="text-center text-[0.9375rem] text-muted italic">
+              A still drawing: the live figure needs WebGL, which this browser has turned off.
+            </p>
+          </div>
         ) : null}
       </div>
 
@@ -162,25 +193,29 @@ export function Landscape() {
                 {name}
               </dt>
               <dd ref={key === "adam" ? adamRef : sgdRef} className="readout">
-                {status === "unsupported" ? "—" : " "}
+                {still
+                  ? describe(still.runs[key].steps, still.runs[key].startLoss, still.runs[key].endLoss)
+                  : " "}
               </dd>
             </div>
           ))}
         </dl>
-        <p id="landscape-help" className="max-w-[36rem] text-pretty">
-          A new surface every visit. Click anywhere on it to drop both optimisers there; drag to
-          turn it.{" "}
-          <button
-            type="button"
-            onClick={() => sceneRef.current?.setTerrain(createTerrain(newSeed()))}
-            disabled={status !== "ready"}
-            className="link-button"
-          >
-            New surface
-          </button>
-        </p>
+        <div className="max-w-[36rem]">
+          <p id="landscape-help" className="text-pretty">
+            A new surface every visit. Click anywhere on it to drop both optimisers there; drag to
+            turn it.{" "}
+            <button
+              type="button"
+              onClick={newSurface}
+              disabled={status === "loading"}
+              className="link-button"
+            >
+              New surface
+            </button>
+          </p>
+        </div>
         <p aria-live="polite" className="sr-only">
-          {summary}
+          {still ? summarise(still.runs) : summary}
         </p>
       </figcaption>
     </figure>
