@@ -20,7 +20,7 @@
   --wash: #f2f1ec; /* fills inside diagrams */
   --link: #1d5fa6;
   --adam: #1f77b4; /* matplotlib's C0 */
-  --sgd: #d9650f; /* matplotlib's C1, deepened to hold up on paper */
+  --sgd: #1f7a3a; /* matplotlib's C2, deepened to hold up on paper and the orange tint */
   --board-light: #e9e1cf;
   --board-dark: #c8b99b;
   --band-low: #bd5b3a;

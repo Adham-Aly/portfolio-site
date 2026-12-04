@@ -11,23 +11,24 @@ export const INK = "#1c1c1a";
 
 export const OPTIMIZER_COLORS: Record<Optimizer, string> = {
   adam: "#1f77b4", // matplotlib's C0
-  sgd: "#d9650f", // matplotlib's C1, deepened to hold up on paper
+  sgd: "#1f7a3a", // matplotlib's C2, deepened to hold up on paper and on the orange tint
 };
 
 /**
- * Hypsometric tint by loss: paper on the high ground, warming through blush
- * to a muted brick red in the deepest basin. The reds lean towards crimson
- * rather than orange so SGD's orange path stays its own colour, and the
- * ramp spends most of its range on the lowest fifth of the surface, so only
- * the basins are coloured and the rest of the block stays light.
+ * Hypsometric tint by loss: paper on the high ground, warming through cream
+ * and amber to a burnt orange in the deepest basin. The pale steps lean
+ * yellow rather than peach, so the surface reads as sandstone, not skin, and
+ * the ramp spends most of its range on the lowest fifth of the surface, so
+ * only the basins are coloured and the rest of the block stays light. SGD is
+ * green, not orange, so its path never melts into the basins it ends in.
  */
 export const DEPTH_RAMP: readonly (readonly [loss: number, color: string])[] = [
-  [0, "#b9434c"],
-  [0.08, "#cf6a6c"],
-  [0.2, "#e49d98"],
-  [0.36, "#f1cbc3"],
-  [0.56, "#f8e7e0"],
-  [0.8, "#fbf6f1"],
+  [0, "#c8611a"],
+  [0.08, "#df8a30"],
+  [0.2, "#eeb45f"],
+  [0.36, "#f6d69e"],
+  [0.56, "#faeeda"],
+  [0.8, "#fcf8f1"],
   [1, PAPER],
 ];
 
