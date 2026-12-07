@@ -230,6 +230,90 @@ a.control:active,
   margin-top: 0.5rem;
 }
 
+/* An aside set off from the argument: a hairline in the margin. */
+.prose > blockquote {
+  margin-block: 1.5em;
+  padding-left: 1.1em;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.prose > hr {
+  margin-block: 2.25rem;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* A run of short lines that belong together, without bullets. */
+.prose > ul {
+  margin-block: 1.1em;
+}
+
+.prose > ul > li + li {
+  margin-top: 0.7em;
+}
+
+/*
+ * Mathematics (src/components/math.tsx), typeset by KaTeX. Its Computer
+ * Modern has a smaller x-height than Source Serif, so it is set a little
+ * larger than the text to sit level with it. Controls pass their small caps
+ * and tracking down to their children, which maths must not pick up.
+ */
+.katex {
+  font-size: 1.1em;
+  letter-spacing: normal;
+  font-variant-caps: normal;
+}
+
+/* See glueTail in math.tsx: holds an inline formula to what follows it. */
+.math-tail {
+  white-space: nowrap;
+}
+
+/*
+ * A displayed formula. Where the column is all the width there is, one that
+ * doesn't fit scrolls sideways; the padding (taken back by the margin) keeps
+ * that from clipping the tops of tall formulas. Beside the margin column it
+ * simply runs on into the margin instead.
+ */
+.math-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-block: -0.5em;
+  padding-block: 0.5em;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.math-block > .katex-display {
+  margin: 0;
+}
+
+.prose > .math-block {
+  margin-block: 0.8em;
+}
+
+@media (min-width: 64rem) {
+  .math-block {
+    overflow: visible;
+  }
+}
+
+/* Inside a figure a formula is sized to fit, so it never needs to scroll. */
+figure .math-block {
+  overflow: visible;
+}
+
+/* One term of a formula, in the colour of the edges it came from. */
+.term-a {
+  color: var(--band-high);
+}
+
+.term-b {
+  color: var(--band-low);
+}
+
 /*
  * The backdrop (src/components/cosmos.tsx): a low-resolution canvas fixed
  * behind the page and scaled up without smoothing. Over the reading column it

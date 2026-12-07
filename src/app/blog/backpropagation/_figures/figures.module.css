@@ -1,0 +1,311 @@
+/*
+ * The post's diagrams share one grammar: ink marks the thing being computed,
+ * and colour marks what it is computed from. Where a sum has two terms, each
+ * term and the edges it runs along take one of the two colours (`.term-a`
+ * and `.term-b` in globals.css colour the matching part of the formula).
+ *
+ * A graph is drawn in its own units: lines in an SVG, and everything with
+ * type in it as HTML placed over the top, sized in `--u` (one unit of the
+ * drawing) so the whole figure scales together with its width.
+ */
+.graph {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.2;
+  transition:
+    stroke 0.25s ease,
+    stroke-width 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.edge[data-tone="self"] {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.edge[data-tone="a"] {
+  stroke: var(--band-high);
+  stroke-width: 2;
+}
+
+.edge[data-tone="b"] {
+  stroke: var(--band-low);
+  stroke-width: 2;
+}
+
+.edge[data-faint] {
+  opacity: 0.35;
+}
+
+/* A coloured edge drawn over its grey one, from the top node downwards. */
+.trace {
+  stroke-dasharray: 1;
+}
+
+.animate .trace {
+  animation: draw 0.32s ease-out var(--delay, 0s) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate :global(.term-a) {
+  animation: appear 0.5s ease-out both;
+}
+
+.animate :global(.term-late) {
+  animation: appear 0.5s ease-out 0.8s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A variable: a letter in a hairline circle. Buttons get a darker ring. */
+.node {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 31);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: calc(var(--u) * 15.5);
+  line-height: 1;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+button.node {
+  border-color: var(--ink-3);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A larger target for fingers, without moving anything. */
+button.node::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
+.node:focus-visible {
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  button.node:hover {
+    border-color: var(--ink);
+  }
+}
+
+.node[data-tone="self"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.node[data-tone="a"] {
+  border-color: var(--band-high);
+  color: var(--band-high);
+}
+
+.node[data-tone="b"] {
+  border-color: var(--band-low);
+  color: var(--band-low);
+}
+
+/* Type placed on the drawing: an edge's derivative, or a name on demand. */
+.label {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--ink-3);
+  /* Scaled with the drawing, but never below a size that can be read. */
+  font-size: max(0.6875rem, calc(var(--u) * 13));
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    color 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.label[data-tone="self"] {
+  color: var(--ink);
+}
+
+.label[data-tone="a"] {
+  color: var(--band-high);
+}
+
+.label[data-tone="b"] {
+  color: var(--band-low);
+}
+
+.label[data-off] {
+  opacity: 0.45;
+}
+
+/* A label that sits on a line knocks the line out behind it. */
+.label[data-halo] {
+  padding: 0.15em 0.3em;
+  background: var(--paper);
+}
+
+/*
+ * Every alternative occupies the same cell and only the current one shows,
+ * so switching never changes the figure's size.
+ */
+.swap {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.3s ease;
+}
+
+.swap > [aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The network drawing. */
+.neuron {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.2;
+}
+
+.dot {
+  --resting: color-mix(in oklab, var(--ink-3) 62%, var(--paper));
+  stroke: var(--resting);
+  stroke-width: 1.3;
+  transition:
+    fill 0.25s ease,
+    stroke 0.25s ease,
+    stroke-width 0.25s ease,
+    opacity 0.25s ease;
+}
+
+/* Weighted inputs are drawn hollow and activations solid. */
+.dot[data-kind="z"] {
+  fill: var(--paper);
+}
+
+.dot[data-kind="a"],
+.dot[data-kind="leaf"] {
+  fill: var(--resting);
+}
+
+.dot[data-tone="self"] {
+  stroke: var(--ink);
+}
+
+.dot[data-tone="a"] {
+  stroke: var(--band-high);
+}
+
+.dot[data-kind="z"][data-tone] {
+  stroke-width: 2.4;
+}
+
+.dot[data-kind="a"][data-tone="self"],
+.dot[data-kind="leaf"][data-tone="self"] {
+  fill: var(--ink);
+}
+
+.dot[data-kind="a"][data-tone="a"],
+.dot[data-kind="leaf"][data-tone="a"] {
+  fill: var(--band-high);
+}
+
+.dot[data-faint] {
+  opacity: 0.4;
+}
+
+/* A choice of variable, on the site's dotted rule. */
+.pick {
+  --dot: var(--ink-3);
+  --pitch: 2px;
+  position: relative;
+  padding: 0 0.1em 0.3em;
+  background: linear-gradient(90deg, var(--dot) 1px, transparent 1px) 0 100% / var(--pitch) 1px
+    repeat-x;
+  color: var(--ink-3);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pick::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.5rem;
+}
+
+@media (hover: hover) {
+  .pick:hover {
+    --dot: currentColor;
+    --pitch: 1px;
+    color: var(--ink);
+  }
+}
+
+.pick[aria-pressed="true"] {
+  --dot: currentColor;
+  --pitch: 1px;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .node,
+  .label,
+  .dot,
+  .swap > * {
+    transition: none;
+  }
+
+  .animate .trace,
+  .animate :global(.term-a),
+  .animate :global(.term-late) {
+    animation: none;
+  }
+}

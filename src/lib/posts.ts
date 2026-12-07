@@ -17,6 +17,19 @@ export const blogDescription =
 // publish a new post.
 export const posts: Post[] = [
   {
+    slug: "backpropagation",
+    title: "Backpropagation",
+    date: "2026-12-06",
+    excerpt:
+      "Backpropagation is the process through which we obtain the components of the gradient vector for a specific per-example cost function.",
+  },
+  {
+    slug: "gradient-descent",
+    title: "Gradient Descent",
+    date: "2026-12-06",
+    excerpt: "Work in progress.",
+  },
+  {
     slug: "human-like-chess",
     title: "Teaching a Transformer to Play Chess Like a Human",
     date: "2026-11-19",
@@ -31,6 +44,14 @@ export const posts: Post[] = [
       "A first note on why this blog exists and what I plan to write about here.",
   },
 ];
+
+/**
+ * Newest first. Posts published on the same day keep their registry order,
+ * so list the later one first.
+ */
+export function postsNewestFirst(): Post[] {
+  return [...posts].sort((a, b) => b.date.localeCompare(a.date));
+}
 
 export function getPost(slug: string): Post | undefined {
   return posts.find((post) => post.slug === slug);

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { formatDate, posts } from "@/lib/posts";
+import { formatDate, postsNewestFirst } from "@/lib/posts";
 
 /** Every post, newest first: title and excerpt, with the date in the margin. */
 export function PostList({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
   const Heading = headingLevel;
-  const sorted = [...posts].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sorted = postsNewestFirst();
 
   return (
     <ol className="space-y-9 sm:space-y-10">

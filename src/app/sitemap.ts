@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { posts } from "@/lib/posts";
+import { posts, postsNewestFirst } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Post dates are plain yyyy-mm-dd; parsing them as UTC keeps the emitted
   // timestamps from sliding a day backwards in western timezones.
   const postDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
-  const newestPost = [...posts].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const newestPost = postsNewestFirst()[0];
 
   return [
     {
