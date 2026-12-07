@@ -179,7 +179,8 @@ z = z(u,v)
         {m`\bar{s}=\frac{\partial z}{\partial s}`}, we had two terms: one for
         each of the two variables that {m`s`} “feeds”. On the computational
         graph, those are just the two nodes that are directly connected to{" "}
-        {m`s`}.
+        {m`s`} (as in, they “use” {m`s`} directly as an input variable in
+        their equation).
       </p>
       <p>
         Why does this matter? Because in order to add up all the possible
