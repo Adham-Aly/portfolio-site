@@ -132,13 +132,15 @@ a.link:hover {
 @media (hover: hover) {
   .control:enabled:hover,
   a.control:hover,
+  summary.control:hover,
   .title-link:hover {
     --dot: currentColor;
     --pitch: 1px;
   }
 
   .control:enabled:hover,
-  a.control:hover {
+  a.control:hover,
+  summary.control:hover {
     color: var(--ink);
   }
 
@@ -149,6 +151,7 @@ a.link:hover {
 
 .control:enabled:active,
 a.control:active,
+summary.control:active,
 .title-link:active {
   --dot: currentColor;
   --pitch: 1px;
@@ -237,6 +240,34 @@ a.control:active,
   border-left: 1px solid var(--rule-strong);
   color: var(--ink-2);
   text-wrap: pretty;
+}
+
+/*
+ * A digression the reader can open: a quiet control in the text, and the
+ * passage behind it set off by the same hairline as an aside.
+ */
+.prose > .aside {
+  margin-block: 1.3em;
+}
+
+.aside > summary {
+  display: inline-block;
+  list-style: none;
+}
+
+.aside > summary::-webkit-details-marker {
+  display: none;
+}
+
+.aside[open] > summary > .aside-closed,
+.aside:not([open]) > summary > .aside-open {
+  display: none;
+}
+
+.aside > .prose {
+  margin-top: 1.1em;
+  padding-left: 1.1em;
+  border-left: 1px solid var(--rule-strong);
 }
 
 .prose > hr {

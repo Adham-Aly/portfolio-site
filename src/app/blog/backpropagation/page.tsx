@@ -313,60 +313,65 @@ y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partia
         {m`C`}, whose gradient vector we are trying to compute.
       </p>
 
-      <hr />
+      <details className="aside">
+        <summary className="control">
+          <span className="aside-closed">More information</span>
+          <span className="aside-open">Hide</span>
+        </summary>
+        <div className="prose">
+          <p>
+            Technically, the computational graph computes a bigger function{" "}
+            {m`F(w, b, x, y)`} – so this is the actual “outermost function” that
+            we are dealing with – with{" "}
+            <strong>
+              <em>every</em>
+            </strong>{" "}
+            leaf as an input (here {m`x`} = the input activations and {m`y`} = the
+            label, not the {m`x, y`} from the earlier example). For a specific
+            training example with input activations {m`x_0`} and label {m`y_0`},
+            the per-example cost function is just{" "}
+            {m`C(w,b) = F(w, b, x_0, y_0)`}. Taking the partial derivative with
+            respect to one weight {m`w`}:
+          </p>
+          <Tex
+            display
+            tex={String.raw`\frac{\partial C}{\partial w} = \lim_{h \to 0} \frac{F(w + h,\ b,\ x_0,\ y_0) - F(w,\ b,\ x_0,\ y_0)}{h} = \frac{\partial F}{\partial w}\Big|_{(w,\,b,\,x_0,\,y_0)}`}
+            narrowUntil="margin"
+            narrow={String.raw`\begin{aligned}
+    \frac{\partial C}{\partial w} &= \lim_{h \to 0} \frac{\begin{gathered}F(w + h, b, x_0, y_0) \\ {}- F(w, b, x_0, y_0)\end{gathered}}{h} \\[0.5em]
+    &= \frac{\partial F}{\partial w}\Big|_{(w,\,b,\,x_0,\,y_0)}
+    \end{aligned}`}
+          />
+          <p>
+            A partial derivative already holds every other input fixed – it never
+            moves {m`x`}, so it can’t tell the difference between <span className="whitespace-nowrap">“{m`x`}</span> is a
+            constant” and <span className="whitespace-nowrap">“{m`x`}</span> is a variable that just isn’t moving” (this is
+            just the “treat {m`t`} as a constant” rule from Calculus class).
+          </p>
+          <p>
+            So reverse-mode differentiation is technically computing the partial
+            derivatives of {m`F`}, but the ones with respect to the weights and
+            biases{" "}
+            <strong>
+              <em>are exactly</em>
+            </strong>{" "}
+            the partial derivatives of {m`C(w,b)`}, so we are able to use them to
+            form the gradient vector for {m`C(w, b)`}. The adjoints of the pixels
+            and of {m`y`} are extra information that {m`C(w,b)`} has no use for,
+            so we just ignore them – and the gradient vector isn’t “missing”
+            anything.
+          </p>
+          <p>
+            So below, we say <span className="whitespace-nowrap">“{m`C`}”</span> when what we really should be saying if we
+            wanted to be pedantic is {m`F`}, and then purposely only using some of
+            the elements of the gradient vector of {m`F`} and leaving out others –
+            but for the sake of clarity, and because it’s such a tiny detail, we
+            just pretend we’re working directly with {m`C`} and just implicitly
+            ignoring computing/taking the irrelevant gradient-vector components.
+          </p>
 
-      <p>
-        Technically, the computational graph computes a bigger function{" "}
-        {m`F(w, b, x, y)`} – so this is the actual “outermost function” that
-        we are dealing with – with{" "}
-        <strong>
-          <em>every</em>
-        </strong>{" "}
-        leaf as an input (here {m`x`} = the input activations and {m`y`} = the
-        label, not the {m`x, y`} from the earlier example). For a specific
-        training example with input activations {m`x_0`} and label {m`y_0`},
-        the per-example cost function is just{" "}
-        {m`C(w,b) = F(w, b, x_0, y_0)`}. Taking the partial derivative with
-        respect to one weight {m`w`}:
-      </p>
-      <Tex
-        display
-        tex={String.raw`\frac{\partial C}{\partial w} = \lim_{h \to 0} \frac{F(w + h,\ b,\ x_0,\ y_0) - F(w,\ b,\ x_0,\ y_0)}{h} = \frac{\partial F}{\partial w}\Big|_{(w,\,b,\,x_0,\,y_0)}`}
-        narrowUntil="margin"
-        narrow={String.raw`\begin{aligned}
-\frac{\partial C}{\partial w} &= \lim_{h \to 0} \frac{F(w + h,\ b,\ x_0,\ y_0) - F(w,\ b,\ x_0,\ y_0)}{h} \\[0.5em]
-&= \frac{\partial F}{\partial w}\Big|_{(w,\,b,\,x_0,\,y_0)}
-\end{aligned}`}
-      />
-      <p>
-        A partial derivative already holds every other input fixed – it never
-        moves {m`x`}, so it can’t tell the difference between <span className="whitespace-nowrap">“{m`x`}</span> is a
-        constant” and <span className="whitespace-nowrap">“{m`x`}</span> is a variable that just isn’t moving” (this is
-        just the “treat {m`t`} as a constant” rule from Calculus class).
-      </p>
-      <p>
-        So reverse-mode differentiation is technically computing the partial
-        derivatives of {m`F`}, but the ones with respect to the weights and
-        biases{" "}
-        <strong>
-          <em>are exactly</em>
-        </strong>{" "}
-        the partial derivatives of {m`C(w,b)`}, so we are able to use them to
-        form the gradient vector for {m`C(w, b)`}. The adjoints of the pixels
-        and of {m`y`} are extra information that {m`C(w,b)`} has no use for,
-        so we just ignore them – and the gradient vector isn’t “missing”
-        anything.
-      </p>
-      <p>
-        So below, we say <span className="whitespace-nowrap">“{m`C`}”</span> when what we really should be saying if we
-        wanted to be pedantic is {m`F`}, and then purposely only using some of
-        the elements of the gradient vector of {m`F`} and leaving out others –
-        but for the sake of clarity, and because it’s such a tiny detail, we
-        just pretend we’re working directly with {m`C`} and just implicitly
-        ignoring computing/taking the irrelevant gradient-vector components.
-      </p>
-
-      <hr />
+        </div>
+      </details>
 
       <p>
         We run a forward pass on the neural network, from our perspective by
