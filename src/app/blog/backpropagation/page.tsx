@@ -141,7 +141,7 @@ z = z(u,v)
 \end{aligned}`}
       />
       <p>
-        Notice that the things in the brackets{" "}
+        The things in the brackets{" "}
         <strong>
           <em>
             are themselves just other partial derivatives of {m`z`} but with
@@ -158,7 +158,7 @@ z = z(u,v)
       <p>So really, we could write it like:</p>
       {dm`\frac{\partial z}{\partial s} = \left(\frac{\partial z}{\partial x}\right)\frac{\partial x}{\partial s} + \left(\frac{\partial z}{\partial y}\right)\frac{\partial y}{\partial s}`}
       <p>
-        Notice how this formula involves both the partial derivatives of the
+        This formula involves both the partial derivatives of the
         “main” function, {m`z`}, with respect to {m`x`} and {m`y`}, and the
         local derivatives between {m`x`} and {m`s`} and {m`y`} and {m`s`}.
       </p>
@@ -189,8 +189,11 @@ z = z(u,v)
         themselves.
       </p>
       <p>
-        From this, we can define a general-term formula for the adjoint of any
-        of the variables:
+        From this, we can define a general-term{" "}
+        <strong>
+          <em>recursive</em>
+        </strong>{" "}
+        formula for the adjoint of any of the variables:
       </p>
       <Tex
         display
@@ -226,7 +229,7 @@ z = z(u,v)
         derivatives in the computational graph.
       </p>
       <p>
-        Notice that since the “depth” of variables in the local derivatives is
+        Since the “depth” of variables in the local derivatives is
         just one (like there are no other “intermediary” variables or nesting
         going on), we can simply compute the local derivative formulas
         beforehand, on paper, and then hardcode them into our application!
@@ -278,7 +281,7 @@ y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partia
       <LocalDerivativeGraph />
 
       <p>
-        Notice how this computation process is simple, but we still had to do
+        This computation process is simple, but we still had to do
         it by hand and then we’ll hardcode this into our application.
       </p>
       <p>
@@ -286,7 +289,7 @@ y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partia
         compute the “adjoints”.
       </p>
       <p>
-        Notice that there are some variables/nodes which do not “depend” on
+        There are some variables/nodes which do not “depend” on
         anything – they are the “leaf nodes” and are the actual “inputs” to
         the function.
       </p>
