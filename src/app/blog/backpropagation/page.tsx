@@ -11,6 +11,7 @@ import {
   NetworkAdjoints,
   NetworkLocalDerivatives,
 } from "./_figures";
+import { BackwardStep } from "./_figures/backward-step";
 
 const post = getPost("backpropagation")!;
 export const metadata: Metadata = postMetadata(post);
@@ -557,6 +558,114 @@ y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partia
         hardcode. The derivation is symbolic (done on paper, with indices);
         the code then evaluates the formulas with numbers.
       </blockquote>
+
+      <h2>A Worked Example from Scratch</h2>
+
+      <p>
+        To put it all together, here is reverse-mode differentiation done by
+        hand, start to finish, for a simple function. Let’s say our node
+        formulas are:
+      </p>
+      {dm`u = xy,\qquad v = x^2,\qquad z = uv`}
+      <p>
+        So {m`z = x^3y`}, but we won’t ever need that form. {m`x`} and{" "}
+        {m`y`} are the leaf nodes, {m`z`} is the “main” function, and we want
+        its gradient at the point {m`(x, y) = (2, 3)`}. Here is the
+        computational graph:
+      </p>
+
+      <BackwardStep label="The computational graph: z at the top, fed by u and v; u is fed by x and y, and v by x alone." />
+
+      <h3>Step 1: The local derivatives</h3>
+      <p>
+        First, the part we do by hand: differentiate each node formula with
+        respect to each of its inputs.
+      </p>
+      {dm`\begin{aligned}
+z = uv \;&\Rightarrow\; \frac{\partial z}{\partial u} = v,\quad \frac{\partial z}{\partial v} = u \\[0.9em]
+u = xy \;&\Rightarrow\; \frac{\partial u}{\partial x} = y,\quad \frac{\partial u}{\partial y} = x \\[0.9em]
+v = x^2 \;&\Rightarrow\; \frac{\partial v}{\partial x} = 2x
+\end{aligned}`}
+
+      <h3>Step 2: The forward pass</h3>
+      <p>
+        Plug in the inputs and compute every node from the bottom up, saving
+        the intermediate values, since the local derivatives above need them:
+      </p>
+      <Tex
+        display
+        tex={String.raw`x = 2,\quad y = 3 \qquad\Rightarrow\qquad u = 6,\quad v = 4,\quad z = 24`}
+        narrow={String.raw`\begin{gathered}
+x = 2,\quad y = 3 \\
+\Downarrow \\
+u = 6,\quad v = 4,\quad z = 24
+\end{gathered}`}
+      />
+      <p>
+        Now the backward pass begins, one adjoint at a time, starting from the
+        top.
+      </p>
+
+      <h3>Step 3: {m`\bar{z}`}</h3>
+      <p>The adjoint of the “main” function with respect to itself is always {m`1`}:</p>
+      {dm`\bar{z} = \frac{\partial z}{\partial z} = 1`}
+
+      <BackwardStep current="z" label="z is computed first; nothing else is needed." />
+
+      <h3>Step 4: {m`\bar{u}`}</h3>
+      <p>
+        {m`u`} feeds only {m`z`}, so its adjoint has a single term: the
+        adjoint of {m`z`}, times the local derivative along the edge between
+        them.
+      </p>
+      {dm`\bar{u} = \htmlClass{term-a}{\bar{z}\,\frac{\partial z}{\partial u}} = \bar{z}\cdot v = 1 \cdot 4 = 4`}
+
+      <BackwardStep current="u" label="u's adjoint is computed from z's adjoint, along the edge from u to z." />
+
+      <h3>Step 5: {m`\bar{v}`}</h3>
+      <p>
+        {m`v`} also feeds only {m`z`}:
+      </p>
+      {dm`\bar{v} = \htmlClass{term-a}{\bar{z}\,\frac{\partial z}{\partial v}} = \bar{z}\cdot u = 1 \cdot 6 = 6`}
+
+      <BackwardStep current="v" label="v's adjoint is computed from z's adjoint, along the edge from v to z. u is already done." />
+
+      <h3>Step 6: {m`\bar{x}`}</h3>
+      <p>
+        {m`x`} feeds two nodes, {m`u`} and {m`v`}, so this time the adjoint
+        has two terms, one for each node that it feeds:
+      </p>
+      <Tex
+        display
+        tex={String.raw`\bar{x} = \htmlClass{term-a}{\bar{u}\,\frac{\partial u}{\partial x}} + \htmlClass{term-b}{\bar{v}\,\frac{\partial v}{\partial x}} = \bar{u}\cdot y + \bar{v}\cdot 2x = 4 \cdot 3 + 6 \cdot 4 = 36`}
+        narrow={String.raw`\begin{aligned}
+\bar{x} &= \htmlClass{term-a}{\bar{u}\,\frac{\partial u}{\partial x}} + \htmlClass{term-b}{\bar{v}\,\frac{\partial v}{\partial x}} = \bar{u}\cdot y + \bar{v}\cdot 2x \\
+&= 4 \cdot 3 + 6 \cdot 4 = 36
+\end{aligned}`}
+      />
+
+      <BackwardStep current="x" label="x's adjoint is the sum of two terms: one from u's adjoint along the edge from x to u, and one from v's adjoint along the edge from x to v." />
+
+      <h3>Step 7: {m`\bar{y}`}</h3>
+      <p>
+        {m`y`} feeds only {m`u`}:
+      </p>
+      {dm`\bar{y} = \htmlClass{term-a}{\bar{u}\,\frac{\partial u}{\partial y}} = \bar{u}\cdot x = 4 \cdot 2 = 8`}
+
+      <BackwardStep current="y" label="y's adjoint is computed from u's adjoint, along the edge from y to u. Every other node is already done." />
+
+      <p>
+        Every node now has its adjoint, and the adjoints of the two leaf nodes
+        are exactly the components of the gradient vector:
+      </p>
+      {dm`\nabla z\,(2, 3) = \left(\bar{x},\ \bar{y}\right) = (36,\ 8)`}
+      <p>
+        As a check, differentiating {m`z = x^3y`} directly gives{" "}
+        {m`\frac{\partial z}{\partial x} = 3x^2y = 36`} and{" "}
+        {m`\frac{\partial z}{\partial y} = x^3 = 8`}. Same answer – but the
+        backward pass never needed that formula. At every step, it only
+        multiplied adjoints it already had by local derivatives, and added.
+      </p>
     </PostShell>
   );
 }

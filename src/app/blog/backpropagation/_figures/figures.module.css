@@ -149,6 +149,10 @@ button.node::before {
   color: var(--band-low);
 }
 
+.node[data-tone="done"] {
+  border-color: var(--ink-3);
+}
+
 /* Type placed on the drawing: an edge's derivative, or a name on demand. */
 .label {
   position: absolute;

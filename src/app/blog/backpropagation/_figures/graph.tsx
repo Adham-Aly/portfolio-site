@@ -1,8 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./figures.module.css";
 
-/** What an element is to the current selection; see figures.module.css. */
-export type Tone = "self" | "a" | "b";
+/**
+ * What an element is to the current selection; see figures.module.css.
+ * "done" marks a node whose adjoint is already known.
+ */
+export type Tone = "self" | "a" | "b" | "done";
 
 /**
  * A drawing in its own units: `lines` go into an SVG with that viewBox, and
