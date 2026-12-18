@@ -1,30 +1,33 @@
-import type { BlockDiagram } from "@/lib/block-diagram";
+import type { ReactNode } from "react";
+import type { Block, BlockDiagram } from "@/lib/block-diagram";
 import { INK, OPTIMIZER_COLORS, PAPER } from "@/lib/landscape-palette";
 
 /**
- * A block diagram (src/lib/block-diagram.ts) as plain SVG. Plain enough for
- * satori, so the Open Graph card draws it too.
+ * A block (src/lib/block-diagram.ts) as plain SVG, with whatever is on it as
+ * children. Plain enough for satori, so the Open Graph card draws it too.
  */
-export function DiagramSvg({
-  diagram,
+export function BlockSvg({
+  block,
   className,
   title,
+  children,
 }: {
-  diagram: BlockDiagram;
+  block: Block;
   className?: string;
   title?: string;
+  children: ReactNode;
 }) {
   return (
     <svg
-      width={diagram.width}
-      height={diagram.height}
-      viewBox={`-4 -4 ${diagram.width + 8} ${diagram.height + 8}`}
+      width={block.width}
+      height={block.height}
+      viewBox={`-4 -4 ${block.width + 8} ${block.height + 8}`}
       className={className}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      {diagram.slices.map(({ fill, lines }, i) => (
+      {block.slices.map(({ fill, lines }, i) => (
         <g key={i}>
           <path d={fill} fill={PAPER} />
           {lines.map(({ d, color }, j) => (
@@ -40,13 +43,13 @@ export function DiagramSvg({
           ))}
         </g>
       ))}
-      {diagram.strata.fills.map(({ d, color }, i) => (
+      {block.strata.fills.map(({ d, color }, i) => (
         <path key={i} d={d} fill={color} />
       ))}
-      {diagram.strata.lines.map((d, i) => (
+      {block.strata.lines.map((d, i) => (
         <path key={i} d={d} fill="none" stroke={INK} strokeWidth={1} strokeOpacity={0.4} />
       ))}
-      {diagram.walls.map((d, i) => (
+      {block.walls.map((d, i) => (
         <path
           key={i}
           d={d}
@@ -57,6 +60,23 @@ export function DiagramSvg({
           strokeLinejoin="round"
         />
       ))}
+      {children}
+    </svg>
+  );
+}
+
+/** A block with the paths Adam and SGD take down it. */
+export function DiagramSvg({
+  diagram,
+  className,
+  title,
+}: {
+  diagram: BlockDiagram;
+  className?: string;
+  title?: string;
+}) {
+  return (
+    <BlockSvg block={diagram} className={className} title={title}>
       {(["sgd", "adam"] as const).map((optimizer) => (
         <g key={optimizer}>
           {/* A paper casing, as in the live figure, keeps each path clear. */}
@@ -97,6 +117,6 @@ export function DiagramSvg({
         stroke={INK}
         strokeWidth={2}
       />
-    </svg>
+    </BlockSvg>
   );
 }

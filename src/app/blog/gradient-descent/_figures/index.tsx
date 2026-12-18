@@ -71,7 +71,11 @@ export function ThreeApproaches() {
           mini: update(String.raw`C_{\mathcal{B}}`),
           stochastic: update("L_i"),
         }}
-        axes={[<Tex key="1" tex={String.raw`\theta_1`} />, <Tex key="2" tex={String.raw`\theta_2`} />]}
+        axes={{
+          theta1: <Tex tex={String.raw`\theta_1`} />,
+          theta2: <Tex tex={String.raw`\theta_2`} />,
+          loss: <Tex tex="C" />,
+        }}
         hint="Each dot is a training example, and each bar is a step."
       />
     </Figure>

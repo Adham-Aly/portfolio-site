@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import { blockDiagram } from "@/lib/block-diagram";
 import { createTerrain, showcaseStart, type Optimizer, type Run } from "@/lib/terrain";
 import { DiagramSvg } from "./diagram-svg";
-import type { Landscape as Scene, LandscapeCallbacks, RunProgress } from "./scene";
+import type { Landscape as Scene } from "./scene";
+import type { StageOptions } from "./stage";
+import { StageView, type Status } from "./stage-view";
 
 const OPTIMIZERS: { key: Optimizer; name: string }[] = [
   { key: "adam", name: "Adam" },
@@ -24,20 +26,12 @@ const summarise = (runs: Record<Optimizer, Run>) =>
     ({ key, name }) => `${name}: ${describe(runs[key].steps, runs[key].startLoss, runs[key].endLoss)}.`,
   ).join(" ");
 
-type Status = "loading" | "ready" | "unsupported";
-
 /**
  * The home page figure: Adam and SGD descending a loss surface that is
- * generated afresh on every visit. The three.js scene is loaded after the
- * page, so it never holds up the first paint. Where it can't run (no WebGL,
- * or only a software renderer), a still drawing of a surface stands in.
+ * generated afresh on every visit.
  */
 export function Landscape() {
-  const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const theta1Ref = useRef<HTMLSpanElement>(null);
-  const theta2Ref = useRef<HTMLSpanElement>(null);
-  const lossRef = useRef<HTMLSpanElement>(null);
   const adamRef = useRef<HTMLElement>(null);
   const sgdRef = useRef<HTMLElement>(null);
   const [status, setStatus] = useState<Status>("loading");
@@ -54,87 +48,27 @@ export function Landscape() {
     [stillSeed],
   );
 
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let disposed = false;
-    const labels = { theta1: theta1Ref.current, theta2: theta2Ref.current, loss: lossRef.current };
-    const readouts = { adam: adamRef.current, sgd: sgdRef.current };
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const onProgress = (progress: RunProgress, runs: Record<Optimizer, Run>) => {
-      for (const { key } of OPTIMIZERS) {
-        const node = readouts[key];
-        if (node) {
-          node.textContent = describe(progress[key].step, runs[key].startLoss, progress[key].loss);
-        }
-      }
-    };
-
-    const onFinish = (runs: Record<Optimizer, Run>) => setSummary(summarise(runs));
-
-    const fallBack = () => {
-      setStatus("unsupported");
-      setStillSeed(newSeed());
-    };
-
-    const onLabels: LandscapeCallbacks["onLabels"] = (positions) => {
-      for (const key of ["theta1", "theta2", "loss"] as const) {
-        const node = labels[key];
-        const position = positions[key];
-        if (!node) continue;
-        node.style.visibility = position ? "visible" : "hidden";
-        if (position) {
-          node.style.transform = `translate(${position.x}px, ${position.y}px) translate(-50%, -50%)`;
-        }
-      }
-    };
-
-    import("./scene")
-      .then(({ createLandscape }) => {
-        if (disposed) return;
-        try {
-          sceneRef.current = createLandscape(
-            host,
-            createTerrain(newSeed()),
-            { onProgress, onFinish, onLabels },
-            { reducedMotion },
-          );
-          setStatus("ready");
-        } catch {
-          // No WebGL (disabled, blocklisted GPU, software only, or a very
-          // old browser).
-          fallBack();
-        }
-      })
-      .catch(() => {
-        if (!disposed) fallBack();
+  async function load() {
+    const { createLandscape } = await import("./scene");
+    return (host: HTMLElement, options: StageOptions) =>
+      createLandscape(host, createTerrain(newSeed()), {
+        ...options,
+        onProgress(progress, runs) {
+          const readouts = { adam: adamRef.current, sgd: sgdRef.current };
+          for (const { key } of OPTIMIZERS) {
+            const node = readouts[key];
+            if (node) {
+              node.textContent = describe(progress[key].step, runs[key].startLoss, progress[key].loss);
+            }
+          }
+        },
+        onFinish: (runs) => setSummary(summarise(runs)),
       });
+  }
 
-    return () => {
-      disposed = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-    };
-  }, []);
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    const moves: Record<string, [number, number]> = {
-      ArrowLeft: [0.12, 0],
-      ArrowRight: [-0.12, 0],
-      ArrowUp: [0, 0.08],
-      ArrowDown: [0, -0.08],
-    };
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      scene.startRandom();
-    } else if (event.key in moves) {
-      event.preventDefault();
-      scene.rotate(...moves[event.key]);
-    }
+  function onStatus(next: Status) {
+    setStatus(next);
+    if (next === "unsupported") setStillSeed(newSeed());
   }
 
   function newSurface() {
@@ -144,44 +78,35 @@ export function Landscape() {
 
   return (
     <figure className="landscape">
-      <div className="relative aspect-[8/7]">
-        <div
-          ref={hostRef}
-          role="application"
-          aria-roledescription="interactive figure"
-          aria-label="A randomly generated loss surface with Adam and SGD descending it. Press Enter to drop both optimisers somewhere new, or the arrow keys to turn it."
-          tabIndex={status === "ready" ? 0 : -1}
-          onKeyDown={onKeyDown}
-          className={`absolute inset-0 touch-pan-y transition-opacity duration-700 select-none motion-reduce:transition-none focus-visible:outline-offset-4 ${
-            status === "ready" ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        <span ref={theta1Ref} aria-hidden="true" className="axis-label">
-          θ<sub>1</sub>
-        </span>
-        <span ref={theta2Ref} aria-hidden="true" className="axis-label">
-          θ<sub>2</sub>
-        </span>
-        <span ref={lossRef} aria-hidden="true" className="axis-label">
-          loss
-        </span>
-
-        {status === "unsupported" ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-2">
-            {still ? (
-              <DiagramSvg
-                diagram={still}
-                title="A randomly generated loss surface with the paths Adam and SGD take down it"
-                className="h-auto max-h-[85%] w-auto max-w-[92%]"
-              />
-            ) : null}
-            <p className="text-center text-[0.9375rem] text-muted italic">
-              A still drawing: the live figure needs WebGL, which this browser has turned off.
-            </p>
-          </div>
-        ) : null}
-      </div>
+      <StageView
+        sceneRef={sceneRef}
+        load={load}
+        onStatus={onStatus}
+        onEnter={() => sceneRef.current?.startRandom()}
+        label="A randomly generated loss surface with Adam and SGD descending it. Press Enter to drop both optimisers somewhere new, or the arrow keys to turn it."
+        axes={{
+          theta1: (
+            <>
+              θ<sub>1</sub>
+            </>
+          ),
+          theta2: (
+            <>
+              θ<sub>2</sub>
+            </>
+          ),
+          loss: "loss",
+        }}
+        still={
+          still ? (
+            <DiagramSvg
+              diagram={still}
+              title="A randomly generated loss surface with the paths Adam and SGD take down it"
+              className="h-auto max-h-[85%] w-auto max-w-[92%]"
+            />
+          ) : null
+        }
+      />
 
       <figcaption className="mx-auto mt-1 w-60 max-w-full text-[0.8125rem] leading-normal text-muted">
         <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-2.5">

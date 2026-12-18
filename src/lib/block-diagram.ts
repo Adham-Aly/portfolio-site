@@ -1,17 +1,18 @@
 import { BEDROCK, INK, PAPER, depthColor } from "@/lib/landscape-palette";
-import { EXTENT, descend, randomStart, type Optimizer, type Run, type Terrain } from "@/lib/terrain";
+import { EXTENT, descend, randomStart, type Optimizer, type Run, type Surface, type Terrain } from "@/lib/terrain";
 
 /*
  * A loss surface drawn as flat SVG: the same block diagram as the home page
  * figure, but as hidden-line ridge profiles under a fixed orthographic view.
  * Used where WebGL isn't available: the Open Graph card, and the home page
- * when the browser can't run the live figure.
+ * and the Gradient Descent post when the browser can't run the live figure.
  */
 
 const HEIGHT = 0.72;
 const BASE = 0.2;
 
-export type BlockDiagram = {
+/** A surface with nothing on it yet. */
+export type Block = {
   width: number;
   height: number;
   /**
@@ -29,11 +30,20 @@ export type BlockDiagram = {
    * and a line where each band meets the next.
    */
   strata: { fills: { d: string; color: string }[]; lines: string[] };
+  /** Where a point on the surface is on the drawing. */
+  place: (t1: number, t2: number) => [number, number];
+};
+
+/** A surface with Adam and SGD descending it. */
+export type BlockDiagram = Block & {
   paths: Record<Optimizer, string>;
   starts: [number, number];
   ends: Record<Optimizer, [number, number]>;
   runs: Record<Optimizer, Run>;
 };
+
+/** A point, as it goes into an SVG path. */
+export const fmt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 // A profile's stroke for a given loss: the ink line on high ground, blending
 // into a deepened version of the depth tint in the basins.
@@ -55,25 +65,18 @@ function strokeFor(loss: number) {
   return mix(grey, red, t * t * (3 - 2 * t));
 }
 
-export function blockDiagram(
-  terrain: Terrain,
+type View = { azimuth?: number; elevation?: number; scale?: number; slices?: number; samples?: number };
+
+export function block(
+  surface: Surface,
   {
     azimuth = -0.62,
     elevation = 0.62,
     scale = 200,
     slices: count = 34,
     samples = 90,
-    start,
-  }: {
-    azimuth?: number;
-    elevation?: number;
-    scale?: number;
-    slices?: number;
-    samples?: number;
-    /** Where both optimisers set off; a seeded random high point if omitted. */
-    start?: [number, number];
-  } = {},
-): BlockDiagram {
+  }: View = {},
+): Block {
   const right = [Math.cos(azimuth), 0, -Math.sin(azimuth)];
   const up = [
     -Math.sin(elevation) * Math.sin(azimuth),
@@ -109,8 +112,7 @@ export function blockDiagram(
     const [u, v] = project(t1, h, t2);
     return [(u - minU) * scale, (v - minV) * scale] as [number, number];
   };
-  const fmt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-  const height = (t1: number, t2: number) => terrain.loss(t1, t2) * HEIGHT;
+  const height = (t1: number, t2: number) => surface.loss(t1, t2) * HEIGHT;
 
   // Profiles along θ₁ at fixed θ₂, far (θ₂ = 1) to near (θ₂ = −1) for this
   // azimuth; each is filled so it hides whatever lies behind it.
@@ -122,7 +124,7 @@ export function blockDiagram(
     let previous: [number, number] | null = null;
     for (let i = 0; i <= samples; i++) {
       const t1 = -EXTENT + (2 * EXTENT * i) / samples;
-      const loss = terrain.loss(t1, t2);
+      const loss = surface.loss(t1, t2);
       const point = at(t1, loss * HEIGHT, t2);
       outline += `${i === 0 ? "M" : "L"}${fmt(point)}`;
       // Runs of one colour, quantised so a profile is a handful of paths.
@@ -181,6 +183,29 @@ export function blockDiagram(
     }
   });
 
+  return {
+    width: (maxU - minU) * scale,
+    height: (maxV - minV) * scale,
+    slices,
+    walls: [wall(front), wall(side)],
+    strata,
+    place: (t1, t2) => at(t1, height(t1, t2), t2),
+  };
+}
+
+export function blockDiagram(
+  terrain: Terrain,
+  {
+    start,
+    ...view
+  }: View & {
+    /** Where both optimisers set off; a seeded random high point if omitted. */
+    start?: [number, number];
+  } = {},
+): BlockDiagram {
+  const drawing = block(terrain, view);
+  const { place } = drawing;
+
   const [x0, y0] = start ?? randomStart(terrain, seededRandom(terrain.seed));
   const paths = {} as Record<Optimizer, string>;
   const ends = {} as Record<Optimizer, [number, number]>;
@@ -190,22 +215,18 @@ export function blockDiagram(
     runs[optimizer] = run;
     let d = "";
     for (let i = 0; i <= run.steps; i++) {
-      const p = at(run.points[i * 3], run.points[i * 3 + 2] * HEIGHT, run.points[i * 3 + 1]);
+      const p = place(run.points[i * 3], run.points[i * 3 + 1]);
       d += `${i === 0 ? "M" : "L"}${fmt(p)}`;
     }
     paths[optimizer] = d;
     const last = run.steps * 3;
-    ends[optimizer] = at(run.points[last], run.points[last + 2] * HEIGHT, run.points[last + 1]);
+    ends[optimizer] = place(run.points[last], run.points[last + 1]);
   }
 
   return {
-    width: (maxU - minU) * scale,
-    height: (maxV - minV) * scale,
-    slices,
-    walls: [wall(front), wall(side)],
-    strata,
+    ...drawing,
     paths,
-    starts: at(x0, height(x0, y0), y0),
+    starts: place(x0, y0),
     ends,
     runs,
   };

@@ -20,7 +20,7 @@ export function Graph({
   width: number;
   height: number;
   lines: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const style = {
     "--u": `calc(100cqw / ${width})`,

@@ -9,6 +9,9 @@ import type { Optimizer } from "@/lib/terrain";
 export const PAPER = "#fdfdfb";
 export const INK = "#1c1c1a";
 
+/** The posts' colour for gradients, and so for the steps taken along them. */
+export const BAND_HIGH = "#24689c";
+
 export const OPTIMIZER_COLORS: Record<Optimizer, string> = {
   adam: "#1f77b4", // matplotlib's C0
   sgd: "#1f7a3a", // matplotlib's C2, deepened to hold up on paper and on the orange tint

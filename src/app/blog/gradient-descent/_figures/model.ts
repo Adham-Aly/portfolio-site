@@ -4,6 +4,8 @@
  * and every step it shows is a real gradient step.
  */
 
+import { normalise, type Surface } from "@/lib/terrain";
+
 type Point = readonly [number, number];
 
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -39,64 +41,68 @@ export function averageSlope(theta: number) {
   return mean(EXAMPLES.map(([x, y]) => (Math.sin(theta * x) - y) * x * Math.cos(theta * x)));
 }
 
-// Two parameters, for the three approaches: a linear model
-// f(x; θ) = θ₁x₁ + θ₂x₂ with squared loss, on twelve noisy examples.
+// Two parameters, for the three approaches: the same model with two inputs,
+// f(x; θ) = sin(θ₁x₁ + θ₂x₂), and squared loss, on twelve noisy examples.
 
 export type Vector = readonly [number, number];
 
 type PlaneExample = { x: Vector; y: number };
 
 const PLANE: readonly PlaneExample[] = [
-  { x: [0.98, -0.35], y: 1.32 },
-  { x: [1.16, -0.30], y: 0.55 },
-  { x: [0.89, -0.04], y: 1.12 },
-  { x: [0.92, 0.07], y: 0.21 },
-  { x: [0.68, 0.36], y: 0.66 },
-  { x: [0.36, 0.41], y: -0.48 },
-  { x: [0.18, 0.69], y: 0.09 },
-  { x: [-0.17, 0.62], y: -0.98 },
-  { x: [-0.36, 0.72], y: -0.34 },
-  { x: [-0.73, 0.74], y: -1.45 },
-  { x: [-0.72, 0.51], y: -0.45 },
-  { x: [-1.08, 0.57], y: -1.58 },
+  { x: [1.48, 0.32], y: 0.24 },
+  { x: [-0.03, -0.95], y: 0.04 },
+  { x: [-0.19, -1.5], y: -0.2 },
+  { x: [-1.92, 0.66], y: -0.05 },
+  { x: [-0.22, -2.05], y: 0.79 },
+  { x: [-1.69, -0.49], y: 0.26 },
+  { x: [0.25, 0.95], y: -0.79 },
+  { x: [2.63, 0.84], y: -0.09 },
+  { x: [1.94, -0.34], y: 0.03 },
+  { x: [0.31, 1.8], y: -0.73 },
+  { x: [-0.66, -2.24], y: 0.35 },
+  { x: [-1.57, -0.1], y: 0.17 },
 ];
 
 export const PLANE_SIZE = PLANE.length;
-export const PLANE_START: Vector = [-1.4, 0.75];
-const PLANE_RATE = 0.36;
-const SHUFFLE_SEED = 795;
+const PLANE_START: Vector = [-0.7, 0.78];
+const PLANE_RATE = 0.45;
+const SHUFFLE_SEED = 707196;
+
+const planeInput = ([a, b]: Vector, { x }: PlaneExample) => a * x[0] + b * x[1];
+
+/** The average cost over every example. */
+function planeCost(theta: Vector) {
+  return mean(PLANE.map((example) => (Math.sin(planeInput(theta, example)) - example.y) ** 2 / 2));
+}
 
 /** The gradient of the average cost over some of the examples. */
-function planeGradient([a, b]: Vector, examples: readonly PlaneExample[]): Vector {
-  const errors = examples.map(({ x, y }) => a * x[0] + b * x[1] - y);
+function planeGradient(theta: Vector, examples: readonly PlaneExample[]): Vector {
+  const slopes = examples.map((example) => {
+    const input = planeInput(theta, example);
+    return (Math.sin(input) - example.y) * Math.cos(input);
+  });
   return [
-    mean(examples.map(({ x }, i) => errors[i] * x[0])),
-    mean(examples.map(({ x }, i) => errors[i] * x[1])),
+    mean(examples.map(({ x }, i) => slopes[i] * x[0])),
+    mean(examples.map(({ x }, i) => slopes[i] * x[1])),
   ];
 }
 
-/**
- * The shape of the average cost over every example. It is a quadratic bowl,
- * so its contours are ellipses around its lowest point: `axes` are their
- * half-widths for one unit of cost above the minimum, and `angle` the
- * direction of the first, in degrees.
- */
-export const BOWL = (() => {
-  const aa = mean(PLANE.map(({ x }) => x[0] * x[0]));
-  const bb = mean(PLANE.map(({ x }) => x[1] * x[1]));
-  const ab = mean(PLANE.map(({ x }) => x[0] * x[1]));
-  const ya = mean(PLANE.map(({ x, y }) => x[0] * y));
-  const yb = mean(PLANE.map(({ x, y }) => x[1] * y));
-  const det = aa * bb - ab * ab;
-  const center: Vector = [(bb * ya - ab * yb) / det, (aa * yb - ab * ya) / det];
-  const middle = (aa + bb) / 2;
-  const spread = Math.hypot((aa - bb) / 2, ab);
+/** The average cost over every example, as a surface to draw. */
+export function planeSurface(): Surface {
+  const { loss, gradient } = normalise(
+    (a, b) => planeCost([a, b]),
+    (a, b) => planeGradient([a, b], PLANE),
+  );
+  // Kept just inside 0 and 1, which are contour levels: a contour through the
+  // very top of a hill or bottom of a basin is only a smudge.
   return {
-    center,
-    axes: [Math.sqrt(2 / (middle + spread)), Math.sqrt(2 / (middle - spread))] as Vector,
-    angle: (Math.atan2(2 * ab, aa - bb) / 2) * (180 / Math.PI),
+    loss: (a, b) => 0.01 + 0.98 * loss(a, b),
+    gradient: (a, b) => {
+      const [da, db] = gradient(a, b);
+      return [0.98 * da, 0.98 * db];
+    },
   };
-})();
+}
 
 /** mulberry32, so the shuffles are the same on the server and in the browser. */
 function random(seed: number) {

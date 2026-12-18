@@ -14,13 +14,15 @@ export const EXTENT = 1;
 
 type Bump = { x: number; y: number; s2: number; depth: number };
 
-export type Terrain = {
-  seed: number;
+/** Any loss over the plotted square, normalised to be drawn. */
+export type Surface = {
   /** Normalised loss: 0 at the global minimum, 1 at the highest point. */
   loss: (x: number, y: number) => number;
   /** Gradient of the normalised loss. */
   gradient: (x: number, y: number) => [number, number];
 };
+
+export type Terrain = Surface & { seed: number };
 
 // mulberry32: a tiny, good-enough PRNG with a 32-bit state.
 function random(seed: number) {
@@ -108,8 +110,16 @@ export function createTerrain(seed: number): Terrain {
     return [gx, gy];
   }
 
-  // Normalise to [0, 1] over the plotted square with a grid search, then
-  // polish the minimum with a few gradient steps so loss really reads 0 there.
+  return { seed, ...normalise(raw, rawGradient) };
+}
+
+/** A loss and its gradient, rescaled to run from 0 to 1 over the plotted square. */
+export function normalise(
+  raw: (x: number, y: number) => number,
+  rawGradient: (x: number, y: number) => readonly [number, number],
+): Surface {
+  // A grid search finds the range, then a few gradient steps polish the
+  // minimum, so loss really reads 0 there.
   const N = 160;
   let min = Infinity;
   let max = -Infinity;
@@ -141,7 +151,6 @@ export function createTerrain(seed: number): Terrain {
   const range = max - min;
 
   return {
-    seed,
     loss: (x, y) => (raw(x, y) - min) / range,
     gradient: (x, y) => {
       const [gx, gy] = rawGradient(x, y);
