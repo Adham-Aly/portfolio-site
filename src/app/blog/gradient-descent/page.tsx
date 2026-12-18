@@ -52,8 +52,7 @@ export default function GradientDescentPost() {
       <p>
         Running each example from the training set individually (for a certain
         configuration of the parameters of the network) will result in a
-        different “loss” value for each example – how wrong the neural
-        network’s prediction was for that individual example.
+        different “loss” value for each example.
       </p>
       <p>
         So each training example that we could provide to the neural network
