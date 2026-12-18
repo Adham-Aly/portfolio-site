@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** A home page section: a small-caps heading over its entries. */
+/** A section of the home page or the resume: a small-caps heading over its entries. */
 export function Section({
   id,
   title,
@@ -24,7 +24,7 @@ export function Section({
 }
 
 /**
- * One role, project or work in progress. The title, its descriptor and the
+ * One role, project, degree or work in progress. The title, its descriptor and the
  * highlights run in the reading column; dates, stack and links sit in the
  * margin beside the title on wide screens, and under it on narrow ones.
  */
@@ -33,7 +33,7 @@ export function Entry({
   href,
   subtitle,
   notes,
-  highlights,
+  highlights = [],
 }: {
   title: string;
   // Live link for the title (opens in a new tab).
@@ -43,10 +43,10 @@ export function Entry({
   // They're spaced rather than dotted apart, so one that wraps never starts
   // its line with a stray separator.
   notes: ReactNode[];
-  highlights: string[];
+  highlights?: string[];
 }) {
   return (
-    <article className="columns">
+    <article className="columns lg:grid-rows-[auto_1fr]">
       <div>
         <h3 className="font-semibold">
           {href ? (
@@ -62,7 +62,7 @@ export function Entry({
             title
           )}
         </h3>
-        {subtitle ? <p className="text-muted italic">{subtitle}</p> : null}
+        {subtitle ? <p className="text-pretty text-muted italic">{subtitle}</p> : null}
       </div>
 
       <ul className="margin mt-1 flex flex-wrap gap-x-[0.8em] text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1 lg:pt-[0.2rem]">
@@ -71,13 +71,15 @@ export function Entry({
         ))}
       </ul>
 
-      <ul className="mt-3 list-disc space-y-2 pl-[1.15em] text-body marker:text-line-strong">
-        {highlights.map((highlight, index) => (
-          <li key={index} className="pl-[0.2em] text-pretty">
-            {highlight}
-          </li>
-        ))}
-      </ul>
+      {highlights.length > 0 ? (
+        <ul className="mt-3 list-disc space-y-2 pl-[1.15em] text-body marker:text-line-strong">
+          {highlights.map((highlight, index) => (
+            <li key={index} className="pl-[0.2em] text-pretty">
+              {highlight}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </article>
   );
 }

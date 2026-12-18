@@ -4,8 +4,12 @@ import { siteConfig } from "@/lib/site";
 
 const { github, linkedin, resume, email } = siteConfig.links;
 
-const external = [
+const internal = [
+  { label: "Blog", href: "/blog" },
   { label: "Resume", href: resume },
+];
+
+const external = [
   { label: "GitHub", href: github },
   { label: "LinkedIn", href: linkedin },
 ];
@@ -16,11 +20,13 @@ export function SiteHeader() {
       <Brand />
       <nav aria-label="Main" className="w-full sm:w-auto">
         <ul className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[0.9375rem] sm:justify-start sm:gap-x-[1.1em] sm:text-[1.0625rem]">
-          <li>
-            <NavLink href="/blog" className="control">
-              Blog
-            </NavLink>
-          </li>
+          {internal.map((link) => (
+            <li key={link.label}>
+              <NavLink href={link.href} className="control">
+                {link.label}
+              </NavLink>
+            </li>
+          ))}
           {external.map((link) => (
             <li key={link.label}>
               <a href={link.href} target="_blank" rel="noopener noreferrer" className="control">

@@ -1,0 +1,214 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+% pdfTeX-only: XeTeX/LuaTeX engines (e.g. tectonic) embed ToUnicode maps on their own.
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+\fi
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\ifdefined\pdfgentounicode
+  \pdfgentounicode=1
+\fi
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      {\small #3} & {\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      {\small #1} & {\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Adham Aly} \\ \vspace{1pt}
+    \small Oakville, ON $|$ \href{mailto:adham.alysaleh@gmail.com}{\underline{adham.alysaleh@gmail.com}} $|$
+    \href{https://www.linkedin.com/in/adhamalysaleh/}{\underline{linkedin.com/in/adhamalysaleh}} $|$
+    \href{https://github.com/adham-aly}{\underline{github.com/adham-aly}} $|$
+    \href{https://adhamaly.com}{\underline{adhamaly.com}}
+\end{center}
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of Toronto}{Toronto, ON}
+      {Honours Bachelor of Computer Science (BCS), Computer Science Specialist (AI Focus)}{Sept. 2026 -- 2030 (Expected)}
+  \resumeSubHeadingListEnd\vspace{-3pt}
+
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: C++, C, Python, Rust, Go, Java, C\#, TypeScript, SQL, Metal Shading Language, x86 Assembly} \\
+     \textbf{Machine Learning}{: PyTorch, JAX, AWS Neuron and Trainium, model bring-up, optimization, sharding, benchmarking} \\
+     \textbf{ML Systems}{: LLVM, MLIR, XLA, TVM, GPU kernels, parallel programming, computer architecture, profiling} \\
+     \textbf{Cloud \& Web}{: AWS, distributed systems, microservices, Docker, monitoring, React, Next.js, PostgreSQL, NoSQL} \\
+     \textbf{Robotics}{: Computer vision, perception, manipulation, motion planning, controls, path planning, autonomous navigation} \\
+     \textbf{Engineering}{: Data structures, algorithms, object-oriented design, debugging, Git, CI/CD, code review, Agile, SDLC} \\
+     \textbf{AI Development}{: Claude Code, Codex, Cursor, MCP, agentic workflows, review and validation of AI-generated code}
+    }}
+ \end{itemize}\vspace{-10pt}
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \vspace{-3pt}\resumeSubHeadingListStart
+
+      \resumeProjectHeading
+          {\textbf{LLM Inference Engine} --- Runs Local Models on the GPU $|$ C++, Metal, Metal Shading Language, GGUF}{}
+          \resumeItemListStart
+            \resumeItem{Built an inference engine from scratch in C++ that brings up language models on a Mac's GPU: it reads a GGUF file, loads the weights, and runs the forward pass through Apple's Metal API, with no ML framework underneath}
+            \resumeItem{Wrote GPU compute kernels in Metal Shading Language for the operations in the forward pass, including matrix multiplication, activations, and softmax, and used the engine to run local models}
+            \resumeItem{Now optimizing performance, profiling the forward pass to find and remove bottlenecks}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{GPT-Style Language Model} --- Text-Generating Transformer $|$ C++ (No Libraries)}{}
+          \resumeItemListStart
+            \resumeItem{Wrote a decoder-only transformer from scratch, coding every part by hand: matrix operations, embeddings, masked self-attention, feed-forward layers, backpropagation, the optimizer, and the training loop}
+            \resumeItem{Trained it on text to predict the next token, and generated new text by sampling one token at a time}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{Human-Like Chess Transformer} --- Trained on Real Games by Rating Band $|$ C++ (No Libraries), Lichess Data}{}
+          \resumeItemListStart
+            \resumeItem{Built and trained a chess-playing transformer from scratch on public Lichess games from specific rating bands, so it learns how people at that level play, mistakes included, instead of weakening a strong engine}
+            \resumeItem{Split an open-ended goal, human-like play, into solvable parts: selecting games by player rating, encoding games as tokens, training the model to predict the next move, and turning its predictions into moves on the board}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{\href{https://github.com/flotilla-labs/quartermaster}{Quartermaster}} --- Open-Source Multi-Agent Coding Orchestrator $|$ Rust, Tokio, SQLite, MCP, GitHub API}{}
+          \resumeItemListStart
+            \resumeItem{Architected an agentic workflow that splits coding work across parallel agents, each in its own git worktree, picks each agent's model from 489 across 9 providers, and lands the work as pull requests}
+            \resumeItem{Gated AI-generated code: an independent reviewer agent must approve the exact commit, CI failures must be root-caused before a fix ships, and merges are pinned to the approved commit}
+            \resumeItem{Designed a fault-tolerant state layer: in-memory SQLite mirrored to disk, at-least-once event delivery, and restart recovery that can never double-merge a pull request}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{\href{https://wmoj.ca}{WMOJ}} --- Open-Source Competitive Programming Judge $|$ TypeScript, Next.js, PostgreSQL, Docker, C}{}
+          \resumeItemListStart
+            \resumeItem{Co-founded a full-stack judge with 80 problems, timed contests, and live leaderboards, used by 3+ Halton District School Board schools, and built its grading server, which sandboxes untrusted Python and C++ submissions}
+            \resumeItem{Found and fixed a bug that graded 94 real timeouts as wrong answers, using a C program to log exact CPU time}
+            \resumeItem{Wrote 190+ unit tests and 39 end-to-end scenarios that CI replays against the real Docker image on every push, and ran a security review that fixed 70 defects and added 64 PostgreSQL row-level security policies}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{\href{https://github.com/MoizDev/Dr.-Rocket}{Dr.\ Rocket}} --- Open-Source Racket IDE with a Debugger and Code Visualizer $|$ Rust, wgpu, Racket}{}
+          \resumeItemListStart
+            \resumeItem{Built a GPU-rendered IDE with 0.2 ms keystrokes and 0\% idle CPU, adopted by University of Waterloo first-years, with DrRacket's stepper and debugger plus a visualizer that animates call frames, lists, and trees as code runs}
+          \resumeItemListEnd
+
+    \resumeSubHeadingListEnd
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {President, Computer Science Club \& Director, WOSS TriOlympiad}{Sept. 2024 -- July 2026}
+      {White Oaks Secondary School}{Oakville, ON}
+      \resumeItemListStart
+            \resumeItem{Taught weekly data-structures, algorithms, and software-engineering lessons to a class of 50+ students}
+            \resumeItem{Led a 15+ person executive team and ran a three-day physics, math, and CS competition drawing 100+ students}
+          \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+
+%-------------------------------------------
+\end{document}

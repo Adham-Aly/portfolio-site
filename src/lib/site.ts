@@ -21,8 +21,9 @@ export const siteConfig = {
   links: {
     github: "https://github.com/Adham-Aly",
     linkedin: "https://www.linkedin.com/in/adhamalysaleh/",
-    // Served from /public/resume.pdf — opens in a new tab.
-    resume: "/resume.pdf",
+    resume: "/resume",
+    // Served from /public/resume.pdf — linked from the resume page.
+    resumePdf: "/resume.pdf",
     email: "adham.alysaleh@gmail.com",
   },
 } as const;

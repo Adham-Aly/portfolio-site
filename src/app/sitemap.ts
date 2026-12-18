@@ -18,6 +18,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: `${siteConfig.url}${siteConfig.links.resume}`,
+      // Like the home page, its content only changes with a deploy.
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${siteConfig.url}/blog`,
       lastModified: newestPost ? postDate(newestPost.date) : new Date(),
       changeFrequency: "weekly",

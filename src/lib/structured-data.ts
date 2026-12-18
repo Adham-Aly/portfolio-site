@@ -66,6 +66,31 @@ export function homeJsonLd() {
   };
 }
 
+/** Resume: a profile page about the person. */
+export function resumeJsonLd(resumeDescription: string) {
+  const resumeUrl = `${url}${links.resume}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      person,
+      {
+        "@type": "ProfilePage",
+        "@id": `${resumeUrl}#resume`,
+        url: resumeUrl,
+        name: `Resume · ${name}`,
+        description: resumeDescription,
+        inLanguage: "en-US",
+        mainEntity: { "@id": personId },
+      },
+      breadcrumbs([
+        { name: "Home", path: "/" },
+        { name: "Resume", path: links.resume },
+      ]),
+    ],
+  };
+}
+
 /** Blog index: the blog itself plus a summary of every post it lists. */
 export function blogJsonLd(blogDescription: string) {
   return {
