@@ -61,6 +61,11 @@ export const resume: Resume = {
             "Honours Bachelor of Computer Science (BCS), Computer Science Specialist (AI Focus)",
           notes: ["Toronto, ON", "Sept. 2026 – 2030 (Expected)"],
         },
+        {
+          title: "White Oaks Secondary School",
+          subtitle: "International Baccalaureate (IB) Diploma",
+          notes: ["Sept. 2022 – July 2026"],
+        },
       ],
     },
     {
@@ -82,7 +87,7 @@ export const resume: Resume = {
         },
         {
           label: "Machine Learning",
-          skills: ["PyTorch", "model bring-up and optimization"],
+          skills: ["Training transformers in PyTorch", "model bring-up and optimization"],
         },
         {
           label: "ML Systems & Robotics",
@@ -96,12 +101,18 @@ export const resume: Resume = {
         {
           label: "Software Engineering",
           skills: [
-            "AWS",
-            "distributed systems",
-            "Docker",
+            "Data structures and algorithms",
             "React",
+            "GitHub",
+            "CI/CD",
+            "Docker",
+            "AWS",
+            "Vercel",
+            "Supabase",
+            "Render",
+            "monitoring",
             "Claude Code",
-            "best practices",
+            "agentic workflows and software factories",
           ],
         },
       ],
@@ -132,10 +143,10 @@ export const resume: Resume = {
         {
           title: "Human-Like Chess Transformer",
           subtitle: "Trained on Real Games by Rating Band",
-          notes: ["C++ (No Libraries), Lichess Data"],
+          notes: ["Python, PyTorch, Lichess Data"],
           bullets: [
-            "Built and trained a chess-playing transformer from scratch on public Lichess games from specific rating bands, so it learns how people at that level play, mistakes included, instead of weakening a strong engine",
-            "Split an open-ended goal, human-like play, into solvable parts: selecting games by player rating, encoding games as tokens, training the model to predict the next move, and turning its predictions into moves on the board",
+            "Built and trained a transformer with a few million parameters in PyTorch on 10,000 public Lichess games, so it learns how people at a given rating play, mistakes included, instead of weakening a strong engine",
+            "Broke an open-ended goal, human-like play, into a Python pipeline: selecting games by player rating, encoding them as tokens, training the model to predict the next move, and playing its predictions on the board",
           ],
         },
         {
@@ -176,11 +187,11 @@ export const resume: Resume = {
       kind: "entries",
       entries: [
         {
-          title: "President, Computer Science Club & Director, WOSS TriOlympiad",
-          subtitle: "White Oaks Secondary School",
+          title: "President, Competitive Programming & Director, WOSS TriOlympiad",
+          subtitle: "Computer Science Club, White Oaks Secondary School",
           notes: ["Sept. 2024 – July 2026", "Oakville, ON"],
           bullets: [
-            "Taught weekly data-structures, algorithms, and software-engineering lessons to a class of 50+ students",
+            "Responsible for teaching 50+ students data structures, algorithms (DFS, BFS, Dijkstra’s, dynamic programming), and competitive programming each week to prepare them for the Canadian Computing Competition (CCC)",
             "Led a 15+ person executive team and ran a three-day physics, math, and CS competition drawing 100+ students",
           ],
         },

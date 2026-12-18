@@ -26,9 +26,9 @@ export function Highlights() {
         C++, coding every part by hand, including backpropagation and the training loop.
       </Item>
       <Item>
-        Built and trained a <Name mark={<ChessMark />}>human-like chess transformer</Name> on
-        public Lichess games by rating band, so it learns how people at that level play, mistakes
-        included.
+        Built and trained a <Name mark={<ChessMark />}>human-like chess transformer</Name> in
+        PyTorch on 10,000 public Lichess games, so it learns how people at a given rating play,
+        mistakes included.
       </Item>
       <Item>
         Architected{" "}
@@ -55,12 +55,12 @@ export function Highlights() {
         Waterloo first-years.
       </Item>
       <Item>
-        Led White Oaks Secondary School’s{" "}
+        Led competitive programming at the White Oaks{" "}
         <Name mark={<ClubMark />} href="https://wmoj.ca/csclub">
           Computer Science Club
         </Name>
-        , teaching 50+ students weekly, and directed the{" "}
-        <Name href="https://www.triolympiad.ca/">WOSS TriOlympiad</Name>, drawing 100+ students.
+        , teaching 50+ students DFS, BFS, and Dijkstra’s for the CCC, and directed the{" "}
+        <Name href="https://www.triolympiad.ca/">WOSS TriOlympiad</Name>.
       </Item>
     </ul>
   );
