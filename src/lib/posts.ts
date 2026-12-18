@@ -35,7 +35,7 @@ export const posts: Post[] = [
     title: "Teaching a Transformer to Play Chess Like a Human",
     date: "2026-11-19",
     excerpt:
-      "Chess engines are too strong to learn from, and weakened ones still don't play like people. So I'm training a transformer on Lichess games to play like a real human at a chosen rating.",
+      "Chess engines are too strong to learn from, and weakened ones still don’t play like people. So I’m training a transformer on Lichess games to play like a real human at a chosen rating.",
   },
 ];
 

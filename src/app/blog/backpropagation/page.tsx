@@ -273,10 +273,10 @@ z = uv
         variables:
       </p>
       {dm`\begin{aligned}
-u = xy \;&\Rightarrow\; \frac{\partial u}{\partial x} = y,\quad \frac{\partial u}{\partial y} = x \\
-v = x + 2y \;&\Rightarrow\; \frac{\partial v}{\partial x} = 1,\quad \frac{\partial v}{\partial y} = 2 \\
-z = uv \;&\Rightarrow\; \frac{\partial z}{\partial u} = v,\quad \frac{\partial z}{\partial v} = u \\
-x = st \;&\Rightarrow\; \frac{\partial x}{\partial s} = t,\quad \frac{\partial x}{\partial t} = s \\
+u = xy \;&\Rightarrow\; \frac{\partial u}{\partial x} = y,\quad \frac{\partial u}{\partial y} = x \\[0.9em]
+v = x + 2y \;&\Rightarrow\; \frac{\partial v}{\partial x} = 1,\quad \frac{\partial v}{\partial y} = 2 \\[0.9em]
+z = uv \;&\Rightarrow\; \frac{\partial z}{\partial u} = v,\quad \frac{\partial z}{\partial v} = u \\[0.9em]
+x = st \;&\Rightarrow\; \frac{\partial x}{\partial s} = t,\quad \frac{\partial x}{\partial t} = s \\[0.9em]
 y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partial y}{\partial t} = 1
 \end{aligned}`}
 
@@ -491,7 +491,7 @@ y = s + t \;&\Rightarrow\; \frac{\partial y}{\partial s} = 1,\quad \frac{\partia
           (2) with respect to {m`z^l_j`}:{" "}
           {m`\dfrac{\partial a^l_j}{\partial z^l_j} = \sigma'(z^l_j)`}. Since{" "}
           {m`\sigma' = \sigma(1-\sigma)`}, this equals{" "}
-          {m`a^l_j(1 - a^l_j)`}.
+          {m`a^l_j{(1 - a^l_j)}`}.
         </li>
         <li>
           (3) with respect to {m`a^L_j`}: only the {m`j`}-th term contains it,
