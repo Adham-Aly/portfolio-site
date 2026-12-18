@@ -10,8 +10,8 @@
  * after a skill group) is left out, because the page's layout does that job.
  */
 
-/** A contact detail: plain text, or text that links somewhere. */
-export type ContactItem = string | { text: string; href: string };
+/** A contact detail that links somewhere. */
+export type ContactLink = { text: string; href: string };
 
 export type ResumeEntry = {
   title: string;
@@ -19,8 +19,8 @@ export type ResumeEntry = {
   href?: string;
   // What the thing is: a degree, a project's descriptor, an organization.
   subtitle: string;
-  // Short facts set beside the title, one per line: dates, a place, a stack.
-  notes: string[];
+  // One or two short facts, set at the far right: dates, a place, a stack.
+  notes: [string, string?];
   bullets?: string[];
 };
 
@@ -33,7 +33,8 @@ export type ResumeSection = { title: string } & (
 
 export type Resume = {
   name: string;
-  contact: ContactItem[];
+  // Where he is, then how to reach him.
+  contact: [string, ...ContactLink[]];
   sections: ResumeSection[];
 };
 

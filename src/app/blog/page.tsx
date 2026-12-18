@@ -27,16 +27,12 @@ export default function BlogPage() {
     <div className="page">
       <JsonLd data={blogJsonLd(blogDescription)} />
 
-      <header className="columns">
-        <div>
-          <h1 className="text-[2.125rem] leading-[1.1] font-normal tracking-[-0.012em] sm:text-[2.75rem]">
-            Blog
-          </h1>
-          <p className="mt-3 text-muted italic">Notes, writing, and the occasional deep dive.</p>
-        </div>
+      <header className="flex flex-wrap items-baseline gap-x-4">
+        <h1 className="page-title">Blog</h1>
+        <p className="text-muted italic">Notes, writing, and the occasional deep dive.</p>
       </header>
 
-      <div className="mt-12 border-t border-line pt-9 sm:mt-14 sm:pt-10">
+      <div className="mt-2.5 border-t border-line-strong pt-3.5">
         <PostList />
       </div>
     </div>

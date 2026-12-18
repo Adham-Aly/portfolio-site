@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/site";
  */
 export function Brand() {
   const isHome = usePathname() === "/";
-  const className = "text-[1.375rem] leading-tight font-semibold tracking-[-0.005em]";
+  const className = "text-[1.25rem] leading-tight font-semibold tracking-[-0.005em]";
 
   return isHome ? (
     <h1 className={className}>{siteConfig.name}</h1>

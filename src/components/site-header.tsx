@@ -16,10 +16,10 @@ const external = [
 
 export function SiteHeader() {
   return (
-    <header className="page flex flex-wrap items-baseline justify-between gap-x-10 gap-y-1.5 pt-7 pb-12 sm:pt-12 sm:pb-20">
+    <header className="page flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 pt-5 pb-5 sm:pt-7 sm:pb-6">
       <Brand />
       <nav aria-label="Main" className="w-full sm:w-auto">
-        <ul className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[0.9375rem] sm:justify-start sm:gap-x-[1.1em] sm:text-[1.0625rem]">
+        <ul className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[0.9375rem] sm:justify-start sm:gap-x-[1.1em] sm:text-[1rem]">
           {internal.map((link) => (
             <li key={link.label}>
               <NavLink href={link.href} className="control">

@@ -25,6 +25,7 @@
   --board-dark: #c8b99b;
   --band-low: #bd5b3a;
   --band-high: #24689c;
+  --page: 44rem; /* the column every page is set in; cosmos.tsx keeps clear of it */
 }
 
 @theme inline {
@@ -48,8 +49,8 @@ html {
 body {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.5;
   font-optical-sizing: auto;
   font-variant-numeric: oldstyle-nums proportional-nums;
   font-kerning: normal;
@@ -60,7 +61,7 @@ body {
 
 @media (min-width: 40rem) {
   body {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
   }
 }
 
@@ -81,10 +82,9 @@ body {
  * they never interrupt the reading.
  *
  * Everything that stands on its own (navigation, linked titles, the way back,
- * the figure's button) sits on a dotted rule drawn like the orbits in the
- * sky: one pixel in three. Hover fills the rule in solid, and pressing turns
- * it link blue. Navigation and actions are set in small caps (`.control`);
- * titles keep their own type (`.title-link`).
+ * the figure's button) sits on a dotted rule. Hover fills the rule in solid,
+ * and pressing turns it link blue. Navigation and actions are set in small
+ * caps (`.control`); titles keep their own type (`.title-link`).
  */
 a.link {
   color: var(--link);
@@ -164,6 +164,13 @@ summary.control:active,
   cursor: default;
 }
 
+/* The title at the head of every page but the home page. */
+.page-title {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
 /* Headings and labels set in true small caps from the font. */
 .smallcaps {
   font-variant-caps: all-small-caps;
@@ -171,44 +178,58 @@ summary.control:active,
 }
 
 /*
- * The page: a reading column and, on wide screens, a margin column beside it
- * for dates, stacks and links, the way a printed CV or paper uses its margin.
+ * The page: one column, centred in the window, that everything lines up with.
+ * On wide screens the margins either side of it hold the backdrop's drawings
+ * and, on the home page, the figure.
  */
 .page {
-  width: min(100% - 2.5rem, 54rem);
+  width: min(100% - 2.5rem, var(--page));
   margin-inline: auto;
 }
 
-/* Below the two-column layout, keep the reading measure anyway. */
-@media (max-width: 63.999rem) {
-  .columns > :not(.full) {
-    max-width: 36rem;
-  }
+/*
+ * The home page: the column, with the figure under it. Once the margin is
+ * wide enough to draw in, the figure moves up beside the column instead. The
+ * side tracks are equal whatever is in them, so the column stays centred.
+ */
+.home > .landscape {
+  width: min(100% - 2.5rem, 30rem);
+  margin: 2rem auto 0;
 }
 
-@media (min-width: 64rem) {
-  .columns {
+@media (min-width: 79rem) {
+  .home {
     display: grid;
-    grid-template-columns: minmax(0, 36rem) 14.5rem;
-    column-gap: 3.5rem;
+    grid-template-columns: minmax(0, 1fr) var(--page) minmax(0, 1fr);
+    align-items: start;
   }
 
-  .columns > * {
-    grid-column: 1;
-  }
-
-  .columns > .full {
-    grid-column: 1 / -1;
-  }
-
-  .columns > .margin {
+  .home > .page {
     grid-column: 2;
+    width: auto;
+  }
+
+  .home > .landscape {
+    grid-column: 3;
+    width: auto;
+    max-width: 27rem;
+    margin: -2rem 1rem 0 1.5rem;
   }
 }
 
 /* Long-form writing. */
+.prose {
+  line-height: 1.55;
+}
+
+/* Running text keeps a comfortable measure; figures and maths use the page. */
+.prose > :is(p, ul, blockquote, .aside),
+figcaption {
+  max-width: 40rem;
+}
+
 .prose > p + p {
-  margin-top: 1.1em;
+  margin-top: 0.8em;
 }
 
 .prose > p {
@@ -217,8 +238,8 @@ summary.control:active,
 }
 
 .prose > h2 {
-  margin-top: 2.75rem;
-  margin-bottom: 0.6rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.3rem;
   font-weight: 600;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.06em;
@@ -226,32 +247,32 @@ summary.control:active,
 }
 
 .prose > h3 {
-  margin-top: 2.25rem;
-  margin-bottom: 0.35rem;
+  margin-top: 1.4rem;
+  margin-bottom: 0.2rem;
   font-weight: 600;
   font-size: 1em;
 }
 
 .prose > h2 + h3 {
-  margin-top: 1rem;
+  margin-top: 0.6rem;
 }
 
 /* One drawing of the worked example's graph, between two of its steps. */
 .prose > .backward-step {
-  margin-block: 1.6rem 2rem;
+  margin-block: 1rem 1.25rem;
 }
 
 .prose > figure {
-  margin-block: 2.5rem 2.75rem;
+  margin-block: 1.5rem 1.6rem;
 }
 
 .prose > figure + h2 {
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 /* An aside set off from the argument: a hairline in the margin. */
 .prose > blockquote {
-  margin-block: 1.5em;
+  margin-block: 1em;
   padding-left: 1.1em;
   border-left: 1px solid var(--rule-strong);
   color: var(--ink-2);
@@ -263,7 +284,7 @@ summary.control:active,
  * passage behind it set off by the same hairline as an aside.
  */
 .prose > .aside {
-  margin-block: 1.3em;
+  margin-block: 0.9em;
 }
 
 .aside > summary {
@@ -281,24 +302,24 @@ summary.control:active,
 }
 
 .aside > .prose {
-  margin-top: 1.1em;
+  margin-top: 0.7em;
   padding-left: 1.1em;
   border-left: 1px solid var(--rule-strong);
 }
 
 .prose > hr {
-  margin-block: 2.25rem;
+  margin-block: 1.4rem;
   border: 0;
   border-top: 1px solid var(--rule);
 }
 
 /* A run of short lines that belong together, without bullets. */
 .prose > ul {
-  margin-block: 1.1em;
+  margin-block: 0.8em;
 }
 
 .prose > ul > li + li {
-  margin-top: 0.7em;
+  margin-top: 0.4em;
 }
 
 /*
@@ -321,8 +342,8 @@ summary.control:active,
 /*
  * A displayed formula. Where the column is all the width there is, one that
  * doesn't fit scrolls sideways; the padding (taken back by the margin) keeps
- * that from clipping the tops of tall formulas. Beside the margin column it
- * simply runs on into the margin instead.
+ * that from clipping the tops of tall formulas. Where there is a margin, it
+ * simply runs on into that instead.
  */
 .math-block {
   overflow-x: auto;
@@ -338,7 +359,7 @@ summary.control:active,
 }
 
 .prose > .math-block {
-  margin-block: 0.8em;
+  margin-block: 0.45em;
 }
 
 @media (min-width: 64rem) {
@@ -363,8 +384,8 @@ figure .math-block {
 
 /*
  * The backdrop (src/components/cosmos.tsx): a low-resolution canvas fixed
- * behind the page and scaled up without smoothing. Over the reading column it
- * fades back, so text never sits on anything busier than a faint star field.
+ * behind the page and scaled up without smoothing. Over the column it fades
+ * back to almost nothing, so a star never passes for a full stop.
  */
 .cosmos {
   position: fixed;
@@ -374,27 +395,28 @@ figure .math-block {
   image-rendering: pixelated;
   opacity: 0;
   transition: opacity 1.2s ease;
-  --clear: 0.3;
+  --margin: rgb(0 0 0 / 0.42);
+  --column: rgb(0 0 0 / 0.09);
+  --edge: max(1.25rem, 50vw - var(--page) / 2);
+  --fade: 0.5rem;
   mask-image: linear-gradient(
     90deg,
-    #000 0,
-    #000 calc(50% - 35rem),
-    rgb(0 0 0 / var(--clear)) calc(50% - 28rem),
-    rgb(0 0 0 / var(--clear)) calc(50% + 28rem),
-    #000 calc(50% + 35rem),
-    #000 100%
+    var(--margin) calc(var(--edge) - var(--fade)),
+    var(--column) var(--edge),
+    var(--column) calc(100vw - var(--edge)),
+    var(--margin) calc(100vw - var(--edge) + var(--fade))
   );
+}
+
+@media (min-width: 64rem) {
+  .cosmos {
+    --margin: #000;
+    --fade: 4rem;
+  }
 }
 
 .cosmos[data-ready] {
   opacity: 1;
-}
-
-@media (max-width: 63.999rem) {
-  .cosmos {
-    --clear: 0.42;
-    mask-image: linear-gradient(rgb(0 0 0 / var(--clear)), rgb(0 0 0 / var(--clear)));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,13 +426,18 @@ figure .math-block {
 }
 
 /* The home page figure (src/components/landscape). */
+.landscape {
+  /* Keeps the backdrop's stars out of the drawing and its labels. */
+  background: var(--paper);
+}
+
 .axis-label {
   position: absolute;
   top: 0;
   left: 0;
   visibility: hidden;
   pointer-events: none;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-style: italic;
   line-height: 1;
   color: var(--ink-3);

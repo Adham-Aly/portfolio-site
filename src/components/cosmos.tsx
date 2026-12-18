@@ -3,17 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /*
- * The page's backdrop: a small pixel-art orrery drawn behind everything on a
- * low-resolution canvas and scaled up without smoothing, so every "pixel" is
- * a crisp square a few screen pixels wide. Planets are shaded with an ordered
- * dither, lit from the side facing their sun, and travel their orbits at
- * Kepler's rate (inner ones quicker), slowly enough to feel still at a
- * glance.
+ * The page's backdrop: pixel art drawn behind everything on a low-resolution
+ * canvas and scaled up without smoothing, so every "pixel" is a crisp square
+ * a few screen pixels wide. Over a faint field of twinkling stars, two
+ * drawings share the left margin, slow enough to feel still at a glance.
  *
- * Across the page from it, in the left margin, a small neural network trains
- * just as unhurriedly: a forward pass flows through it layer by layer, then
- * gradients flow back in the sun's warmer colour, and after a pause it goes
- * again, its weights a little different each time.
+ * A small neural network trains: a forward pass flows through it layer by
+ * layer, then gradients flow back in a warmer colour, and after a pause it
+ * goes again, its weights a little different each time. Below it hangs a lone
+ * planet, shaded with an ordered dither, with a moon going round it.
  *
  * It redraws about fifteen times a second, never while the tab is hidden,
  * and not at all (one still frame) for visitors who prefer reduced motion.
@@ -25,78 +23,63 @@ const FPS = 15;
 
 // Colours as [r, g, b, alpha 0–255]; the canvas sits over the page's paper.
 type Rgba = readonly [number, number, number, number];
-const ORBIT: Rgba = [64, 98, 140, 120];
+const EDGE: Rgba = [64, 98, 140, 78];
 const BODY: Rgba = [40, 92, 150, 190];
 const BODY_RIM: Rgba = [40, 92, 150, 95];
-const SUN: Rgba = [214, 120, 40, 200];
+const GRADIENT: Rgba = [214, 120, 40, 170];
 const STAR: Rgba = [60, 80, 110, 150];
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const bayer = (x: number, y: number) => BAYER[((y & 3) << 2) | (x & 3)];
 
-type Planet = {
-  orbit: number; // index into the system's orbits
-  radius: number; // px
-  phase: number;
-  ring?: boolean;
-  moon?: { distance: number; radius: number; period: number; phase: number };
-};
-
 type Star = { x: number; y: number; plus: boolean; period: number; phase: number };
 
 type Layout = {
-  sun: { x: number; y: number; radius: number };
-  orbits: number[]; // semi-major axes, px
-  tilt: number;
-  flatten: number;
-  giant: { x: number; y: number; radius: number };
+  // The planet, and the reach of its moon's orbit either side of it, in px.
+  planet: { x: number; y: number; radius: number; orbit: number };
   // The network's box (its left edge, vertical centre and size), in px, or
   // null where there's no margin to put it in.
   network: { x: number; y: number; width: number; height: number } | null;
 };
 
+/** Where the planet is lit from: the upper right, a little towards the viewer. */
+const LIGHT = [0.74, -0.3, 0.45] as const;
+const MOON_RADIUS = 3;
+
+/** Width of the page's column, in px: `--page` in globals.css. */
+const PAGE = 704;
+
+// Both drawings keep to the left margin, clear of the page's column.
 function layoutFor(width: number, height: number): Layout {
+  const margin = (width - PAGE) / 2;
   if (width >= 1024) {
-    const scale = Math.min(1.15, width / 1440);
+    const radius = 46 * Math.min(1.15, width / 1440);
     return {
-      sun: { x: width - Math.max(150, (width - 864) / 2.4), y: height * 0.3, radius: 13 * scale },
-      orbits: [62, 118, 190, 285, 410, 560].map((r) => r * scale),
-      tilt: -0.2,
-      flatten: 0.33,
-      giant: { x: Math.max(40, (width - 864) / 2 - 190), y: height * 0.8, radius: 46 * scale },
-      network: networkBox(width, height),
+      planet: { x: margin * 0.36, y: height * 0.8, radius, orbit: radius * 1.9 },
+      network: networkBox(margin, height),
     };
   }
-  // Phones and tablets: the system tucks into the top corner, mostly off the
-  // page, and the giant sits low on the far edge, nearly out of frame.
-  const scale = Math.min(0.85, Math.max(0.55, width / 900));
+  // Phones and tablets: only the planet's edge shows, low on the side of the
+  // page, and its moon stays close. There's no room for the network: a corner
+  // of it would only read as noise.
   return {
-    sun: { x: width - 18, y: 26, radius: 10 },
-    orbits: [62, 118, 190, 285, 410, 560].map((r) => r * scale),
-    tilt: -0.42,
-    flatten: 0.36,
-    giant: { x: -26, y: height * 0.9, radius: 40 },
-    // No margin for the network here: a corner of it would only read as noise.
+    planet: { x: -28, y: height * 0.9, radius: 40, orbit: 40 },
     network: null,
   };
 }
 
-// The network sits in the left margin, between the header and the giant,
-// wherever the margin can hold it whole, clear of the reading column (from
-// about 1260 px up).
-function networkBox(width: number, height: number) {
-  const margin = (width - 864) / 2;
+// The network sits between the header and the planet, wherever the margin can
+// hold it whole, clear of the column (from about 1100 px up).
+function networkBox(margin: number, height: number) {
   const w = Math.min(240, Math.max(150, margin * 0.66), margin - 56);
   if (w < 140) return null;
   // A little left of the margin's middle, so the output layer stays clear of
-  // the fade over the reading column.
-  const centre = Math.max(w / 2 + 36, margin * 0.42);
+  // the fade over the column.
+  const centre = Math.max(w / 2 + 28, margin * 0.42);
   return { x: centre - w / 2, y: Math.max(height * 0.42, 260), width: w, height: w * 0.82 };
 }
 
-// The network: layer sizes, and the timing of its cycle, in seconds. Each
-// layer-to-layer hop takes about as long as the innermost planet takes to
-// cover a few times its own width.
+// The network: layer sizes, and the timing of its cycle, in seconds.
 const LAYERS = [3, 4, 4, 2];
 const HOPS = LAYERS.length - 1;
 const LEAD = 1.2; // from a layer lighting up to its signals setting off
@@ -131,17 +114,6 @@ function seeded(seed: number) {
   };
 }
 
-const PLANETS: Planet[] = [
-  { orbit: 0, radius: 6, phase: 0.6 },
-  { orbit: 1, radius: 10, phase: 2.4, moon: { distance: 21, radius: 3, period: 14, phase: 0 } },
-  { orbit: 2, radius: 8, phase: 4.6 },
-  { orbit: 3, radius: 15, phase: 1.2, ring: true },
-  { orbit: 5, radius: 12, phase: 3.5 },
-];
-
-/** Orbital period, in seconds, of an orbit with semi-major axis r (px). */
-const period = (r: number) => 75 * Math.pow(r / 118, 1.5);
-
 export function Cosmos() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -157,21 +129,16 @@ export function Cosmos() {
     let pixels: Uint32Array;
     let layout: Layout;
     let stars: Star[] = [];
-    let scaleW = 1;
 
     const pack = ([r, g, b, a]: Rgba, alpha = 1) =>
       ((Math.round(a * alpha) << 24) | (b << 16) | (g << 8) | r) >>> 0;
     const colors = {
-      orbit: pack(ORBIT),
       body: pack(BODY),
       rim: pack(BODY_RIM),
-      sun: pack(SUN),
-      sunHalo: pack(SUN, 0.55),
       star: pack(STAR),
       starFaint: pack(STAR, 0.5),
-      edge: pack(ORBIT, 0.65),
-      nodeRim: pack(BODY_RIM),
-      grad: pack(SUN, 0.85),
+      edge: pack(EDGE),
+      grad: pack(GRADIENT),
     };
 
     function plot(x: number, y: number, color: number) {
@@ -193,7 +160,6 @@ export function Cosmos() {
       image = context!.createImageData(cols, rows);
       pixels = new Uint32Array(image.data.buffer);
       layout = layoutFor(width, height);
-      scaleW = width;
 
       // Stars: about one per 7,000 px², the same field for a given size.
       const random = seeded(0x51a7);
@@ -206,31 +172,9 @@ export function Cosmos() {
       }));
     }
 
-    // Screen position of a body on orbit `r` at angle `angle`, and how far
-    // round the back of the sun it is (−1 far, +1 near).
-    function onOrbit(r: number, angle: number) {
-      const { sun, tilt, flatten } = layout;
-      const ex = Math.cos(angle) * r;
-      const ey = Math.sin(angle) * r * flatten;
-      return {
-        x: sun.x + ex * Math.cos(tilt) - ey * Math.sin(tilt),
-        y: sun.y + ex * Math.sin(tilt) + ey * Math.cos(tilt),
-        depth: Math.sin(angle),
-      };
-    }
-
-    function drawOrbit(r: number) {
-      // A dot every ~3 art pixels along the ellipse.
-      const steps = Math.max(24, Math.round((2 * Math.PI * r * 0.7) / (CELL * 3)));
-      for (let i = 0; i < steps; i++) {
-        const p = onOrbit(r, (i / steps) * Math.PI * 2);
-        plot(p.x / CELL, p.y / CELL, colors.orbit);
-      }
-    }
-
-    // A dithered sphere lit from (lx, ly, lz): dense where lit, thinning into
-    // the shadow, with a faint rim so the dark side keeps its outline.
-    function drawSphere(cx: number, cy: number, radiusPx: number, light: [number, number, number]) {
+    // A dithered sphere: dense where lit, thinning into the shadow, with a
+    // faint rim so the dark side keeps its outline.
+    function drawSphere(cx: number, cy: number, radiusPx: number) {
       const r = Math.max(1.5, radiusPx / CELL);
       const x0 = cx / CELL;
       const y0 = cy / CELL;
@@ -242,61 +186,10 @@ export function Cosmos() {
           const px = Math.round(x0 + i);
           const py = Math.round(y0 + j);
           const nz = Math.sqrt(Math.max(0, 1 - d * d));
-          const lambert = (i / r) * light[0] + (j / r) * light[1] + nz * light[2];
+          const lambert = (i / r) * LIGHT[0] + (j / r) * LIGHT[1] + nz * LIGHT[2];
           const lit = 0.08 + 0.92 * Math.max(0, lambert);
           if (lit > bayer(px, py)) plot(px, py, colors.body);
           else if (d > 1 - 1.2 / r) plot(px, py, colors.rim);
-        }
-      }
-    }
-
-    function lightFrom(x: number, y: number, depth: number): [number, number, number] {
-      const dx = layout.sun.x - x;
-      const dy = layout.sun.y - y;
-      // Bodies behind the sun are lit from the front, in front of it from behind.
-      const dz = -depth * Math.hypot(dx, dy) * 0.9;
-      const length = Math.hypot(dx, dy, dz) || 1;
-      return [dx / length, dy / length, dz / length];
-    }
-
-    function drawRing(cx: number, cy: number, radiusPx: number, half: "back" | "front") {
-      const rx = (radiusPx * 2.1) / CELL;
-      const ry = (radiusPx * 0.55) / CELL;
-      const tilt = -0.35;
-      const steps = Math.round(rx * 7);
-      for (let i = 0; i < steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        const isFront = Math.sin(a) > 0;
-        if ((half === "front") !== isFront) continue;
-        for (const scale of [1, 0.86]) {
-          const ex = Math.cos(a) * rx * scale;
-          const ey = Math.sin(a) * ry * scale;
-          plot(
-            cx / CELL + ex * Math.cos(tilt) - ey * Math.sin(tilt),
-            cy / CELL + ex * Math.sin(tilt) + ey * Math.cos(tilt),
-            scale === 1 ? colors.body : colors.rim,
-          );
-        }
-      }
-    }
-
-    function drawSun(time: number) {
-      const { x, y, radius } = layout.sun;
-      const r = radius / CELL;
-      const span = Math.ceil(r * 2.4);
-      // The halo's dither slowly drifts, so the sun seems to shimmer.
-      const drift = Math.floor(time * 1.5);
-      for (let j = -span; j <= span; j++) {
-        for (let i = -span; i <= span; i++) {
-          const d = Math.hypot(i, j) / r;
-          const px = Math.round(x / CELL + i);
-          const py = Math.round(y / CELL + j);
-          if (d <= 1) {
-            plot(px, py, colors.sun);
-          } else if (d < 2.4) {
-            const density = Math.pow(1 - (d - 1) / 1.4, 2.2) * 0.75;
-            if (density > bayer(px + drift, py + (drift >> 1))) plot(px, py, colors.sunHalo);
-          }
         }
       }
     }
@@ -361,7 +254,7 @@ export function Cosmos() {
           const threshold = bayer(px, py);
           if (backward * 0.9 > threshold) plot(px, py, colors.grad);
           else if (forward * 0.85 > threshold) plot(px, py, colors.body);
-          else if (d > 1 - 1.2 / r) plot(px, py, colors.nodeRim);
+          else if (d > 1 - 1.2 / r) plot(px, py, colors.rim);
         }
       }
     }
@@ -415,7 +308,7 @@ export function Cosmos() {
             const y0 = a.y + dy * inset;
             const x1 = b.x - dx * inset;
             const y1 = b.y - dy * inset;
-            // A dot every 3 art pixels, like the orbits.
+            // A dot every 3 art pixels.
             const steps = Math.floor((length - 2 * (r + 1)) / 3);
             for (let i = 0; i <= steps; i++) {
               plot(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, colors.edge);
@@ -435,66 +328,29 @@ export function Cosmos() {
       }
     }
 
+    function drawPlanet(time: number) {
+      const { x, y, radius, orbit } = layout.planet;
+      const angle = (time / 48) * Math.PI * 2 + 1;
+      const moonX = x + Math.cos(angle) * orbit;
+      const moonY = y + Math.sin(angle) * radius * 0.5;
+      const inFront = Math.sin(angle) >= 0;
+      if (!inFront) drawSphere(moonX, moonY, MOON_RADIUS);
+      drawSphere(x, y, radius);
+      if (inFront) drawSphere(moonX, moonY, MOON_RADIUS);
+    }
+
     function draw(time: number) {
       pixels.fill(0);
       drawStars(time);
       drawNetwork(time);
-      layout.orbits.forEach(drawOrbit);
-
-      // Bodies sorted back to front, so near ones pass in front of the sun.
-      const bodies = PLANETS.filter((p) => p.orbit < layout.orbits.length).map((planet) => {
-        const r = layout.orbits[planet.orbit];
-        const angle = planet.phase + (time / period(r)) * Math.PI * 2;
-        const p = onOrbit(r, angle);
-        // A touch of perspective: nearer bodies look a little larger.
-        const size = planet.radius * (1 + 0.14 * p.depth) * Math.min(1.1, Math.max(0.75, scaleW / 1440));
-        return { planet, ...p, size };
-      });
-      const behind = bodies.filter((b) => b.depth < 0).sort((a, b) => a.depth - b.depth);
-      const before = bodies.filter((b) => b.depth >= 0).sort((a, b) => a.depth - b.depth);
-
-      const drawBody = (b: (typeof bodies)[number]) => {
-        const light = lightFrom(b.x, b.y, b.depth);
-        if (b.planet.ring) drawRing(b.x, b.y, b.size, "back");
-        if (b.planet.moon) {
-          const { distance, radius, period: moonPeriod, phase } = b.planet.moon;
-          const a = phase + (time / moonPeriod) * Math.PI * 2;
-          const mx = b.x + Math.cos(a) * distance;
-          const my = b.y + Math.sin(a) * distance * 0.45;
-          if (Math.sin(a) < 0) drawSphere(mx, my, radius, light);
-          drawSphere(b.x, b.y, b.size, light);
-          if (Math.sin(a) >= 0) drawSphere(mx, my, radius, light);
-        } else {
-          drawSphere(b.x, b.y, b.size, light);
-        }
-        if (b.planet.ring) drawRing(b.x, b.y, b.size, "front");
-      };
-
-      behind.forEach(drawBody);
-      drawSun(time);
-      before.forEach(drawBody);
-
-      // A lone giant on the far side of the page with a moon of its own, lit
-      // from the direction of the sun.
-      const { giant } = layout;
-      const toSun = lightFrom(giant.x, giant.y, 0);
-      const moonAngle = (time / 48) * Math.PI * 2 + 1;
-      const moon = {
-        x: giant.x + Math.cos(moonAngle) * giant.radius * 1.9,
-        y: giant.y + Math.sin(moonAngle) * giant.radius * 0.5,
-      };
-      const giantLight: [number, number, number] = [toSun[0] * 0.8, toSun[1] * 0.8, 0.45];
-      if (Math.sin(moonAngle) < 0) drawSphere(moon.x, moon.y, 3, giantLight);
-      drawSphere(giant.x, giant.y, giant.radius, giantLight);
-      if (Math.sin(moonAngle) >= 0) drawSphere(moon.x, moon.y, 3, giantLight);
-
+      drawPlanet(time);
       context!.putImageData(image, 0, 0);
     }
 
     let frame = 0;
     let lastDraw = -Infinity;
-    // Starting part-way through the year, so first paint isn't always the
-    // same arrangement.
+    // Starting at a random moment, so first paint isn't always the same
+    // arrangement.
     const epoch = performance.now() - Math.random() * 600_000;
 
     function loop(now: number) {

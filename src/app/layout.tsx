@@ -97,7 +97,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="pb-24 sm:pb-32">
+        <main id="main" className="pb-12">
           {children}
         </main>
       </body>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** A section of the home page or the resume: a small-caps heading over its entries. */
+/** A section of the resume: a small-caps heading, ruled off, over its contents. */
 export function Section({
   id,
   title,
@@ -11,75 +11,91 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="mt-16 sm:mt-24">
+    <section aria-labelledby={`${id}-title`} className="mt-4">
       <h2
         id={`${id}-title`}
-        className="smallcaps border-b border-line pb-2 text-[1.0625rem] font-semibold"
+        className="smallcaps border-b border-line-strong text-[1.0625rem] leading-snug font-semibold"
       >
         {title}
       </h2>
-      <div className="mt-7 space-y-10 sm:mt-9 sm:space-y-12">{children}</div>
+      <div className="mt-1.5 space-y-2.5">{children}</div>
     </section>
   );
 }
 
 /**
- * One role, project, degree or work in progress. The title, its descriptor and the
- * highlights run in the reading column; dates, stack and links sit in the
- * margin beside the title on wide screens, and under it on narrow ones.
+ * One role, project or degree, headed like the PDF's. With one note (a
+ * stack), the subtitle follows the title and the note stands at the far right
+ * of the same line. With two (a place, dates), the subtitle has a second line
+ * and a note stands at the end of each. What doesn't fit moves down a line; on
+ * phones, the subtitle always does.
  */
 export function Entry({
   title,
   href,
   subtitle,
-  notes,
+  notes: [note, secondNote],
   highlights = [],
 }: {
   title: string;
   // Live link for the title (opens in a new tab).
   href?: string;
-  subtitle?: ReactNode;
-  // Margin notes, one per line on wide screens, side by side on narrow ones.
-  // They're spaced rather than dotted apart, so one that wraps never starts
-  // its line with a stray separator.
-  notes: ReactNode[];
+  subtitle: string;
+  notes: [string, string?];
   highlights?: string[];
 }) {
-  return (
-    <article className="columns lg:grid-rows-[auto_1fr]">
-      <div>
-        <h3 className="font-semibold">
-          {href ? (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="title-link"
-            >
-              {title}
-            </a>
-          ) : (
-            title
-          )}
-        </h3>
-        {subtitle ? <p className="text-pretty text-muted italic">{subtitle}</p> : null}
-      </div>
+  const heading = (
+    <h3 className="inline font-semibold">
+      {href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="title-link">
+          {title}
+        </a>
+      ) : (
+        title
+      )}
+    </h3>
+  );
+  const descriptor = (
+    <span className="text-[0.8125rem] text-muted italic max-sm:block">{subtitle}</span>
+  );
 
-      <ul className="margin mt-1 flex flex-wrap gap-x-[0.8em] text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1 lg:pt-[0.2rem]">
-        {notes.map((note, index) => (
-          <li key={index}>{note}</li>
-        ))}
-      </ul>
+  return (
+    <article>
+      {secondNote ? (
+        <>
+          <Line left={heading} right={note} />
+          <Line left={descriptor} right={secondNote} />
+        </>
+      ) : (
+        <Line
+          left={
+            <>
+              {heading} {descriptor}
+            </>
+          }
+          right={note}
+        />
+      )}
 
       {highlights.length > 0 ? (
-        <ul className="mt-3 list-disc space-y-2 pl-[1.15em] text-body marker:text-line-strong">
+        <ul className="mt-0.5 list-disc space-y-px pl-[1.1em] text-body marker:text-muted/60">
           {highlights.map((highlight, index) => (
-            <li key={index} className="pl-[0.2em] text-pretty">
+            <li key={index} className="pl-[0.1em] text-pretty">
               {highlight}
             </li>
           ))}
         </ul>
       ) : null}
     </article>
+  );
+}
+
+/** Two things at either end of a line, or one under the other if it's too short. */
+function Line({ left, right }: { left: ReactNode; right: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+      <div>{left}</div>
+      <p className="text-[0.8125rem] text-muted">{right}</p>
+    </div>
   );
 }

@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-/**
- * A numbered figure with a caption under it. On wide screens the figure
- * spans the margin as well as the reading column, like a full-width plate.
- */
+/** A numbered figure with a caption under it. */
 export function Figure({
   number,
   caption,
@@ -14,9 +11,9 @@ export function Figure({
   children: ReactNode;
 }) {
   return (
-    <figure className="full columns">
-      <div className="full text-[1rem] leading-normal">{children}</div>
-      <figcaption className="mt-4 text-[0.9375rem] leading-relaxed text-pretty text-muted">
+    <figure>
+      <div className="text-[1rem] leading-normal">{children}</div>
+      <figcaption className="mt-3 text-[0.9375rem] leading-normal text-pretty text-muted">
         <span className="font-semibold text-foreground">Figure {number}.</span> {caption}
       </figcaption>
     </figure>

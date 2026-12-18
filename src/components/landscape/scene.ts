@@ -57,6 +57,9 @@ const STEPS_PER_SECOND = 70;
 const KEEP = 3;
 /** A new surface rises out of the old one over this long. */
 const MORPH_SECONDS = 0.7;
+/** Space kept either side of the slab for the axis labels, in CSS px. */
+const LOSS_ROOM = 32;
+const THETA_ROOM = 22;
 /** Size of one dither cell, in CSS px. */
 const CELL = 2;
 
@@ -792,7 +795,7 @@ export function createLandscape(
     camera.aspect = width / height;
     camera.clearViewOffset();
     // Room for the axis labels around the slab, in NDC.
-    const marginX = 0.84;
+    const marginX = Math.min(0.84, 1 - (LOSS_ROOM + THETA_ROOM) / width);
     const marginY = 0.8;
     let lo = 1;
     let hi = 60;
@@ -811,7 +814,10 @@ export function createLandscape(
     camera.far = hi + 1.8;
     const cx = (b.minX + b.maxX) / 2;
     const cy = (b.minY + b.maxY) / 2;
-    camera.setViewOffset(width, height, (cx * width) / 2, (-cy * height) / 2, width, height);
+    // "loss" needs more room on its side than θ does on the other.
+    const left = (width - ((b.maxX - b.minX) * width) / 2) / 2;
+    const nudge = Math.max(0, LOSS_ROOM - left);
+    camera.setViewOffset(width, height, (cx * width) / 2 - nudge, (-cy * height) / 2, width, height);
     camera.updateMatrixWorld();
   }
 
@@ -845,10 +851,14 @@ export function createLandscape(
       if (p.z > 1) return null;
       return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height };
     };
-    // θ₁ and θ₂ sit just beyond the base edges nearest the viewer.
+    // θ₁ and θ₂ sit just beyond the base edges nearest the viewer, and never
+    // leave the canvas.
+    const inside = (p: { x: number; y: number } | null) =>
+      p && { x: Math.min(width - 8, Math.max(8, p.x)), y: p.y };
     const front = Math.cos(azimuth) >= 0 ? EXTENT : -EXTENT; // z of the near θ₁ edge
     const side = Math.sin(azimuth) >= 0 ? EXTENT : -EXTENT; // x of the near θ₂ edge
-    const pad = 0.16;
+    // The labels stay one size, so a small slab keeps them further off.
+    const pad = 0.16 * Math.min(1.7, Math.max(1, 420 / width));
     // "loss" goes beside the vertical edge furthest to the left on screen.
     let loss: { x: number; y: number } | null = null;
     for (let corner = 0; corner < 4; corner++) {
@@ -857,9 +867,9 @@ export function createLandscape(
       if (mid && (!loss || mid.x < loss.x)) loss = mid;
     }
     callbacks.onLabels({
-      theta1: toScreen(new Vector3(0, -BASE, front + Math.sign(front) * pad)),
-      theta2: toScreen(new Vector3(side + Math.sign(side) * pad, -BASE, 0)),
-      loss: loss && { x: Math.max(18, loss.x - 24), y: loss.y },
+      theta1: inside(toScreen(new Vector3(0, -BASE, front + Math.sign(front) * pad))),
+      theta2: inside(toScreen(new Vector3(side + Math.sign(side) * pad, -BASE, 0))),
+      loss: loss && { x: Math.max(12, loss.x - 20), y: loss.y },
     });
   }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import { Entry, Section } from "@/components/entry";
 import { JsonLd } from "@/components/json-ld";
-import { resume, type ContactItem, type ResumeSection, type SkillGroup } from "@/lib/resume";
+import { resume, type ContactLink as ContactLinkItem, type ResumeSection, type SkillGroup } from "@/lib/resume";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { resumeJsonLd } from "@/lib/structured-data";
@@ -27,22 +27,16 @@ export const metadata: Metadata = {
 };
 
 export default function ResumePage() {
+  const [place, ...links] = resume.contact;
+
   return (
-    <div className="page">
+    <div className="page text-[0.90625rem] leading-[1.42]">
       <JsonLd data={resumeJsonLd(description)} />
 
-      <header className="columns lg:grid-rows-[auto_1fr]">
-        <h1 className="text-[2.125rem] leading-[1.1] font-normal tracking-[-0.012em] sm:text-[2.75rem]">
-          {resume.name}
-        </h1>
-        <ul className="margin mt-4 flex flex-wrap gap-x-[1.2em] gap-y-1 text-[0.9375rem] leading-snug text-muted lg:row-span-2 lg:mt-0 lg:block lg:space-y-1.5 lg:pt-[0.6rem]">
-          {resume.contact.map((item, index) => (
-            <li key={index} className="min-w-0 wrap-anywhere">
-              <Contact item={item} />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5">
+      <header className="flex flex-wrap items-baseline gap-x-3">
+        <h1 className="page-title">{resume.name}</h1>
+        <p className="text-muted">{place}</p>
+        <p className="ml-auto text-[0.9375rem]">
           <a
             href={siteConfig.links.resumePdf}
             target="_blank"
@@ -52,6 +46,13 @@ export default function ResumePage() {
             PDF version
           </a>
         </p>
+        <ul className="mt-0.5 flex w-full flex-wrap gap-x-4 text-[0.875rem] text-muted sm:justify-between">
+          {links.map((link) => (
+            <li key={link.href}>
+              <ContactLink {...link} />
+            </li>
+          ))}
+        </ul>
       </header>
 
       {resume.sections.map((section) => (
@@ -82,44 +83,39 @@ function SectionBody({ section }: { section: ResumeSection }) {
 }
 
 /**
- * Skill groups: labels down the left, each with its skills beside it, across
- * the full width so a group takes no more than two lines. Stacked on phones.
+ * Skill groups, a line or two each: labels down the left with their skills
+ * beside them. On phones, the skills run on from the label instead.
  */
 function Skills({ groups }: { groups: SkillGroup[] }) {
   return (
-    <div className="columns">
-      <dl className="full grid gap-y-4 sm:grid-cols-[fit-content(14rem)_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-2">
-        {groups.map((group) => (
-          <div key={group.label} className="sm:col-span-2 sm:grid sm:grid-cols-subgrid">
-            <dt className="font-semibold">{group.label}</dt>
-            <dd className="text-pretty text-body">
-              {group.skills.map((skill, index) => (
-                <Fragment key={index}>
-                  {index > 0 ? " " : null}
-                  {/* Lines break between skills, not inside one. */}
-                  <span className="inline-block">
-                    {skill}
-                    {index < group.skills.length - 1 ? "," : null}
-                  </span>
-                </Fragment>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="space-y-1 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-2 sm:gap-y-px sm:space-y-0">
+      {groups.map((group) => (
+        <div key={group.label} className="sm:col-span-2 sm:grid sm:grid-cols-subgrid">
+          <dt className="font-semibold max-sm:mr-1.5 max-sm:inline">{group.label}</dt>
+          <dd className="text-pretty text-body max-sm:inline">
+            {group.skills.map((skill, index) => (
+              <Fragment key={index}>
+                {index > 0 ? " " : null}
+                {/* Where there is room, lines break between skills, not inside one. */}
+                <span className="sm:inline-block">
+                  {skill}
+                  {index < group.skills.length - 1 ? "," : null}
+                </span>
+              </Fragment>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-function Contact({ item }: { item: ContactItem }) {
-  if (typeof item === "string") return item;
+function ContactLink({ text, href }: ContactLinkItem) {
   // Web links open in a new tab, as they do across the site; mailto: doesn't.
-  const newTab = item.href.startsWith("http")
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
+  const newTab = href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
-    <a href={item.href} {...newTab} className="title-link">
-      {item.text}
+    <a href={href} {...newTab} className="title-link">
+      {text}
     </a>
   );
 }

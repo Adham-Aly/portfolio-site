@@ -1,30 +1,23 @@
 import Link from "next/link";
 import { formatDate, postsNewestFirst } from "@/lib/posts";
 
-/** Every post, newest first: title and excerpt, with the date in the margin. */
-export function PostList({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
-  const Heading = headingLevel;
-  const sorted = postsNewestFirst();
-
+/** Every post, newest first: title and date on a line, over the excerpt. */
+export function PostList() {
   return (
-    <ol className="space-y-9 sm:space-y-10">
-      {sorted.map((post) => (
-        <li key={post.slug} className="columns">
-          <Heading className="text-[1.1875rem] leading-snug font-semibold text-balance sm:text-[1.25rem]">
-            <Link
-              href={`/blog/${post.slug}`}
-              className="title-link"
-            >
-              {post.title}
-            </Link>
-          </Heading>
-          <time
-            dateTime={post.date}
-            className="margin mt-0.5 block text-[0.9375rem] text-muted lg:row-span-2 lg:mt-0 lg:pt-[0.25rem]"
-          >
-            {formatDate(post.date)}
-          </time>
-          <p className="mt-2 text-pretty text-body">{post.excerpt}</p>
+    <ol className="space-y-3.5">
+      {postsNewestFirst().map((post) => (
+        <li key={post.slug}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 className="text-balance font-semibold">
+              <Link href={`/blog/${post.slug}`} className="title-link">
+                {post.title}
+              </Link>
+            </h2>
+            <time dateTime={post.date} className="text-[0.875rem] text-muted">
+              {formatDate(post.date)}
+            </time>
+          </div>
+          <p className="text-[1rem] text-pretty text-body">{post.excerpt}</p>
         </li>
       ))}
     </ol>

@@ -144,13 +144,12 @@ export function Landscape() {
 
   return (
     <figure className="landscape">
-      <div className="relative aspect-[5/4] sm:aspect-[16/10]">
+      <div className="relative aspect-[8/7]">
         <div
           ref={hostRef}
           role="application"
           aria-roledescription="interactive figure"
-          aria-label="A randomly generated loss surface with Adam and SGD descending it"
-          aria-describedby="landscape-help"
+          aria-label="A randomly generated loss surface with Adam and SGD descending it. Press Enter to drop both optimisers somewhere new, or the arrow keys to turn it."
           tabIndex={status === "ready" ? 0 : -1}
           onKeyDown={onKeyDown}
           className={`absolute inset-0 touch-pan-y transition-opacity duration-700 select-none motion-reduce:transition-none focus-visible:outline-offset-4 ${
@@ -184,15 +183,15 @@ export function Landscape() {
         ) : null}
       </div>
 
-      <figcaption className="mt-4 grid gap-x-10 gap-y-3 text-[0.9375rem] leading-normal text-muted lg:grid-cols-[minmax(0,36rem)_14.5rem] lg:gap-x-14">
-        <dl className="grid content-start grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-0.5">
+      <figcaption className="mx-auto mt-1 w-60 max-w-full text-[0.8125rem] leading-normal text-muted">
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-2.5">
           {OPTIMIZERS.map(({ key, name }) => (
             <div key={key} className="contents">
               <dt className="flex items-baseline gap-2 text-foreground">
                 <span aria-hidden="true" className={`legend-swatch legend-${key}`} />
                 {name}
               </dt>
-              <dd ref={key === "adam" ? adamRef : sgdRef} className="readout">
+              <dd ref={key === "adam" ? adamRef : sgdRef} className="readout whitespace-nowrap">
                 {still
                   ? describe(still.runs[key].steps, still.runs[key].startLoss, still.runs[key].endLoss)
                   : " "}
@@ -200,20 +199,14 @@ export function Landscape() {
             </div>
           ))}
         </dl>
-        <div className="max-w-[36rem]">
-          <p id="landscape-help" className="text-pretty">
-            A new surface every visit. Click anywhere on it to drop both optimisers there; drag to
-            turn it.
-          </p>
-          <button
-            type="button"
-            onClick={newSurface}
-            disabled={status === "loading"}
-            className="control mt-3"
-          >
-            New surface
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={newSurface}
+          disabled={status === "loading"}
+          className="control mt-1.5"
+        >
+          New surface
+        </button>
         <p aria-live="polite" className="sr-only">
           {still ? summarise(still.runs) : summary}
         </p>
