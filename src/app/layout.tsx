@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { Cosmos } from "@/components/cosmos";
+import { Cosmos, CosmosEnd } from "@/components/cosmos";
 import { SiteHeader } from "@/components/site-header";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -97,9 +97,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="pb-12">
+        <main id="main" className="pb-6 lg:pb-12">
           {children}
         </main>
+        <CosmosEnd />
       </body>
     </html>
   );

@@ -425,6 +425,36 @@ figure .math-block {
   }
 }
 
+/*
+ * Phones and upright tablets: the drawings from the margin close the page
+ * instead, at the foot of the window if the page is a short one.
+ */
+.cosmos-end {
+  display: none;
+}
+
+@media (width < 64rem) {
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  .cosmos-end {
+    display: block;
+    flex: none;
+    height: 10rem;
+    margin-top: auto;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cosmos-end > canvas {
+    image-rendering: pixelated;
+  }
+}
+
 /* The home page figure (src/components/landscape). */
 .landscape {
   /* Keeps the backdrop's stars out of the drawing and its labels. */
