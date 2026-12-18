@@ -32,6 +32,7 @@ export function StageView<S extends Scene>({
   describedBy,
   axes,
   still,
+  className = "aspect-[8/7]",
 }: {
   /** Holds the scene for as long as it is shown. */
   sceneRef: RefObject<S | null>;
@@ -46,6 +47,8 @@ export function StageView<S extends Scene>({
   describedBy?: string;
   axes: { theta1: ReactNode; theta2: ReactNode; loss: ReactNode };
   still: ReactNode;
+  /** Sets the shape of the stage. */
+  className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const theta1Ref = useRef<HTMLSpanElement>(null);
@@ -135,7 +138,7 @@ export function StageView<S extends Scene>({
   }
 
   return (
-    <div className="relative aspect-[8/7]">
+    <div className={`relative ${className}`}>
       <div
         ref={hostRef}
         role="application"

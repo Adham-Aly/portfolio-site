@@ -102,13 +102,14 @@ export function Landscape() {
             <DiagramSvg
               diagram={still}
               title="A randomly generated loss surface with the paths Adam and SGD take down it"
-              className="h-auto max-h-[85%] w-auto max-w-[92%]"
+              className="h-auto max-h-[72%] w-auto max-w-[92%] lg:max-h-[85%]"
             />
           ) : null
         }
+        className="aspect-[5/4] max-lg:mx-auto max-lg:w-[min(100%,30rem,max(18rem,70svh))] lg:aspect-[8/7]"
       />
 
-      <figcaption className="mx-auto mt-1 w-60 max-w-full text-[0.8125rem] leading-normal text-muted">
+      <figcaption className="text-[0.8125rem] leading-normal text-muted min-[24rem]:max-lg:flex min-[24rem]:max-lg:items-end min-[24rem]:max-lg:justify-between lg:mx-auto lg:mt-1 lg:w-60 lg:max-w-full">
         <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-2.5">
           {OPTIMIZERS.map(({ key, name }) => (
             <div key={key} className="contents">
@@ -128,7 +129,7 @@ export function Landscape() {
           type="button"
           onClick={newSurface}
           disabled={status === "loading"}
-          className="control mt-1.5"
+          className="control lg:mt-1.5"
         >
           New surface
         </button>

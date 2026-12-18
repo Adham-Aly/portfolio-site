@@ -866,7 +866,16 @@ export function createStage(
   }
   // ── Interaction ─────────────────────────────────────────────────────────
 
-  let pointer: { id: number; x: number; y: number; moved: boolean; type: string } | null = null;
+  let pointer: {
+    id: number;
+    x: number;
+    y: number;
+    type: string;
+    /** It has gone too far to be a tap. */
+    moved: boolean;
+    /** It set off up or down on a touch screen, which scrolls the page. */
+    scrolls: boolean;
+  } | null = null;
 
   function onPointerDown(event: PointerEvent) {
     if (pointer) {
@@ -875,7 +884,14 @@ export function createStage(
       return;
     }
     if (event.button !== 0) return;
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, type: event.pointerType };
+    pointer = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      type: event.pointerType,
+      moved: false,
+      scrolls: false,
+    };
     // Keep receiving moves if a drag leaves the canvas. (Throws only for a
     // pointer the browser no longer considers active, which is harmless.)
     try {
@@ -889,10 +905,13 @@ export function createStage(
       const dy = event.clientY - pointer.y;
       if (!pointer.moved && Math.hypot(dx, dy) > 5) {
         pointer.moved = true;
+        // The browser takes a swipe over for scrolling a moment after it
+        // starts; it shouldn't nudge the slab, or end its opening turn, first.
+        pointer.scrolls = pointer.type !== "mouse" && Math.abs(dy) > Math.abs(dx);
         canvas.style.cursor = "grabbing";
         events.onHover?.(null);
       }
-      if (pointer.moved) {
+      if (pointer.moved && !pointer.scrolls) {
         rotate(-dx * 0.007, pointer.type === "mouse" ? dy * 0.005 : 0);
         pointer.x = event.clientX;
         pointer.y = event.clientY;

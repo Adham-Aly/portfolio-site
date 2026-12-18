@@ -197,6 +197,29 @@ summary.control:active,
   margin: 2rem auto 0;
 }
 
+/*
+ * On phones and upright tablets the figure leads instead, as soon as the page
+ * opens; home-layout.tsx puts the document in the same order. It keeps short
+ * enough to leave the introduction in view under it.
+ */
+@media (width < 64rem) {
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home > .landscape {
+    order: -1;
+    width: min(100% - 2.5rem, var(--page));
+    margin: -0.75rem auto 1rem;
+  }
+
+  /* The readouts and the button line up with the text's two edges. */
+  .home > .landscape > figcaption {
+    max-width: none;
+  }
+}
+
 @media (min-width: 79rem) {
   .home {
     display: grid;
@@ -459,6 +482,14 @@ figure .math-block {
 .landscape {
   /* Keeps the backdrop's stars out of the drawing and its labels. */
   background: var(--paper);
+}
+
+/*
+ * On touch screens, dragging sideways turns the surface. Scrolling and
+ * zooming the page work on it as anywhere else.
+ */
+.landscape [role="application"] {
+  touch-action: pan-y pinch-zoom;
 }
 
 .axis-label {

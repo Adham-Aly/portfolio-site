@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Highlights } from "@/components/highlights";
+import { HomeLayout } from "@/components/home-layout";
 import { JsonLd } from "@/components/json-ld";
 import { Landscape } from "@/components/landscape";
 import { siteConfig } from "@/lib/site";
@@ -14,13 +15,17 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="home">
+    <>
       <JsonLd data={homeJsonLd()} />
-      <div className="page">
-        <p className="text-pretty">{siteConfig.tagline}</p>
-        <Highlights />
-      </div>
-      <Landscape />
-    </div>
+      <HomeLayout
+        text={
+          <>
+            <p className="text-pretty">{siteConfig.tagline}</p>
+            <Highlights />
+          </>
+        }
+        figure={<Landscape />}
+      />
+    </>
   );
 }
