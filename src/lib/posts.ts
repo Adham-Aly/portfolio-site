@@ -17,6 +17,13 @@ export const blogDescription =
 // publish a new post.
 export const posts: Post[] = [
   {
+    slug: "gradient-descent",
+    title: "Gradient Descent",
+    date: "2026-12-18",
+    excerpt:
+      "Gradient descent is the way we actually minimize the average cost function, in order to make a neural network learn.",
+  },
+  {
     slug: "backpropagation",
     title: "Backpropagation",
     date: "2026-12-06",
@@ -24,24 +31,11 @@ export const posts: Post[] = [
       "Backpropagation is the process through which we obtain the components of the gradient vector for a specific per-example cost function.",
   },
   {
-    slug: "gradient-descent",
-    title: "Gradient Descent",
-    date: "2026-12-06",
-    excerpt: "Work in progress.",
-  },
-  {
     slug: "human-like-chess",
     title: "Teaching a Transformer to Play Chess Like a Human",
     date: "2026-11-19",
     excerpt:
       "Chess engines are too strong to learn from, and weakened ones still don't play like people. So I'm training a transformer on Lichess games to play like a real human at a chosen rating.",
-  },
-  {
-    slug: "hello-world",
-    title: "Hello World",
-    date: "2026-07-15",
-    excerpt:
-      "A first note on why this blog exists and what I plan to write about here.",
   },
 ];
 
