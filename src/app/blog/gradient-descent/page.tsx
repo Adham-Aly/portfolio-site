@@ -13,6 +13,38 @@ export default function GradientDescentPost() {
   return (
     <PostShell post={post}>
       <p>
+        In this article I aim to break down the gradient descent algorithm,
+        which is the core part of Deep Learning that allows a neural network
+        to learn.
+      </p>
+      <p>
+        I am assuming that you know the background theory about neural
+        networks and roughly how they work (it’s not too complicated, it’s
+        just a bunch of repeated arithmetic through multiple layers). In fact,
+        “running” the network (called the “forward pass”) is trivially easy.
+        The problem is getting it to actually produce the right outputs.
+      </p>
+      <p>
+        Gradient descent accomplishes this by using what we call a “cost” or
+        “loss”, which gets assigned to each output of the neural network (for
+        whatever example you might give it) – it’s a number telling you how
+        wrong the network was.
+      </p>
+      <p>
+        We can treat this number as the output of what we will call the cost
+        function: a function of the parameters (weights + biases) of the
+        network. So our goal becomes finding a good approximation for the
+        “global minimum” of this cost function.
+      </p>
+      <p>
+        To do this, we need a way to figure out which inputs (configurations
+        of the parameters) to the cost function produce a low cost. That’s
+        what gradient descent does – and not just for a single training
+        example, but for the whole training dataset, so that the model can
+        hopefully produce correct predictions even on things it’s never seen
+        before.
+      </p>
+      <p>
         The function that we are trying to minimize, in order to make the
         neural network “learn”, is the average cost function over the entire
         training set.
