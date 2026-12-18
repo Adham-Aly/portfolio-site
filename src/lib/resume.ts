@@ -87,23 +87,21 @@ export const resume: Resume = {
         {
           label: "ML Systems & Robotics",
           skills: [
-            "GPU kernels",
-            "parallel programming",
-            "profiling",
-            "LLVM",
-            "MLIR",
+            "Parallel GPU kernels for LLM inference",
+            "profiling forward passes",
+            "compiling models for accelerators with MLIR and LLVM",
             "computer vision",
           ],
         },
         {
-          label: "Development",
+          label: "Software Engineering",
           skills: [
             "AWS",
             "distributed systems",
             "Docker",
             "React",
             "Claude Code",
-            "software engineering best practices",
+            "best practices",
           ],
         },
       ],

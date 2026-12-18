@@ -88,7 +88,7 @@ function SectionBody({ section }: { section: ResumeSection }) {
  */
 function Skills({ groups }: { groups: SkillGroup[] }) {
   return (
-    <dl className="space-y-1 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-2 sm:gap-y-px sm:space-y-0">
+    <dl className="space-y-1.5 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-2 sm:gap-y-[3px] sm:space-y-0">
       {groups.map((group) => (
         <div key={group.label} className="sm:col-span-2 sm:grid sm:grid-cols-subgrid">
           <dt className="font-semibold max-sm:mr-1.5 max-sm:inline">{group.label}</dt>
