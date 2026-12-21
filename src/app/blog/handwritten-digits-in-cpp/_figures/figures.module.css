@@ -1,0 +1,150 @@
+/*
+ * These figures keep the grammar of the Backpropagation and Gradient Descent
+ * posts (see their figures.module.css): ink marks the thing being computed,
+ * and colour marks what it is computed from. Gradients are blue and steps
+ * orange, as they are there.
+ */
+
+/* The brackets of a matrix. */
+.bracket {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+
+/* The row or column of the matrix being read. */
+.band {
+  fill: none;
+  stroke: var(--band-high);
+  stroke-width: 1.2;
+  transition:
+    x 0.3s ease,
+    y 0.3s ease,
+    width 0.3s ease,
+    height 0.3s ease;
+}
+
+/* A line of code under a figure, in the colours of the drawing above it. */
+.snippet {
+  /* One box, whether the line fits or goes on to a second one. */
+  display: inline-block;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+@media (min-width: 40rem) {
+  .snippet {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Where a line is too long for a phone, it goes on to a second one. */
+.snippet .rest {
+  display: block;
+  padding-left: 4ch;
+}
+
+@media (min-width: 40rem) {
+  .snippet .rest {
+    display: inline;
+    padding-left: 0;
+  }
+}
+
+/*
+ * A listing whose lines can be brought forward. The lines span the longest
+ * of them, so that the mark on a line runs under all of it when the listing
+ * is scrolled.
+ */
+.listing {
+  margin-top: 1.5rem;
+}
+
+.listing > code {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+}
+
+.line {
+  margin-inline: -1rem;
+  padding-inline: calc(1rem - 2px) 1rem;
+  border-left: 2px solid transparent;
+  opacity: 0.38;
+  transition:
+    opacity 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.line[data-lit] {
+  border-left-color: var(--band-high);
+  background: color-mix(in oklab, var(--band-high) 8%, transparent);
+  opacity: 1;
+}
+
+/* On phones it runs to the edges of the screen, like the post's other listings. */
+@media (width < 40rem) {
+  pre.listing {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+  }
+
+  .line {
+    margin-inline: -1.25rem;
+    padding-inline: calc(1.25rem - 2px) 1.25rem;
+  }
+}
+
+/* The parameter plane of the mini-batch figure. */
+.plane {
+  /* Keeps the backdrop's stars out of the drawing. */
+  background: var(--paper);
+}
+
+.contour {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.2;
+}
+
+/* One example's gradient, and the batch's: the sum of them all. */
+.piece,
+.total {
+  fill: none;
+  stroke: var(--band-high);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.total {
+  stroke-width: 2;
+}
+
+/* The early stopping's count: a slot for each epoch of patience. */
+.slot {
+  fill: var(--paper);
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  transition:
+    fill 0.15s ease,
+    stroke 0.15s ease;
+}
+
+.slot[data-full] {
+  fill: var(--band-low);
+  stroke: var(--band-low);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .line,
+  .slot {
+    transition: none;
+  }
+}

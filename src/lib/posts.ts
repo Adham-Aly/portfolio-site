@@ -17,6 +17,13 @@ export const blogDescription =
 // publish a new post.
 export const posts: Post[] = [
   {
+    slug: "handwritten-digits-in-cpp",
+    title: "Recognizing Handwritten Digits from Scratch in C++",
+    date: "2026-12-20",
+    excerpt:
+      "This is the “real world” application of my posts on Backpropagation and Gradient Descent: a neural network, written from scratch in C++, that learns to recognize handwritten digits.",
+  },
+  {
     slug: "gradient-descent",
     title: "Gradient Descent",
     date: "2026-12-18",

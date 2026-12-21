@@ -406,6 +406,85 @@ figure .math-block {
 }
 
 /*
+ * Source code (src/components/code.tsx), on a wash so that the edge of a
+ * long line, scrolled sideways, reads as the edge of the listing. Comments
+ * are the programmer's prose, so they stay quiet but readable; otherwise
+ * keywords are in ink and the site's two colours mark function names and
+ * literals.
+ */
+.code {
+  overflow-x: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 2px;
+  background: var(--wash);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: normal;
+  line-height: 1.65;
+  tab-size: 4;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+@media (min-width: 40rem) {
+  .code {
+    font-size: 0.8125rem;
+  }
+}
+
+.prose > .code {
+  margin-block: 0.9em 1em;
+}
+
+/* A name from the code, in running text. */
+.prose :not(pre) > code {
+  padding: 0.08em 0.3em;
+  border-radius: 2px;
+  background: var(--wash);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  font-variant-numeric: normal;
+  overflow-wrap: anywhere;
+}
+
+/* On phones a listing runs to the edges of the screen, for the room. */
+@media (width < 40rem) {
+  .prose > .code {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+  }
+}
+
+.tok-comment {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.tok-keyword {
+  font-weight: 600;
+}
+
+.tok-function {
+  color: var(--band-high);
+}
+
+.tok-literal {
+  color: var(--band-low);
+}
+
+/* What a command printed is set back a little from the command. */
+.terminal-prompt {
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.terminal-output {
+  color: var(--ink-2);
+}
+
+/*
  * The backdrop (src/components/cosmos.tsx): a low-resolution canvas fixed
  * behind the page and scaled up without smoothing. Over the column it fades
  * back to almost nothing, so a star never passes for a full stop.
