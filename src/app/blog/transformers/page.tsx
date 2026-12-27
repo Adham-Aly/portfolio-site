@@ -247,7 +247,11 @@ export default function TransformersPost() {
         <strong>
           <em>trained</em>
         </strong>
-        .
+        . The {m`d_{\text{model}}`} is the number of dimensions of the
+        “embedding space”. We choose it when designing our model’s
+        architecture. Large embedding spaces allow for more nuanced meanings
+        and understandings and ideas to be encoded – which comes at the cost
+        of vastly more computations and complexity for our model.
       </p>
       <p>
         To get the embedding vector of a token, we simply just take the column
@@ -256,9 +260,16 @@ export default function TransformersPost() {
       {dm`\mathbf{e}_t = \text{column } \text{id}_t \text{ of } W^E`}
       <p>
         There’s no actual matrix multiplication needed here, it’s just a
-        lookup. Doing this for all of our tokens at once, and arranging them
-        as the columns of a matrix, {m`E`}, it would look like this (taking
-        columns 4, 2, and 1):
+        lookup.
+      </p>
+      <p>
+        Let’s pretend our embedding space dimension is simply{" "}
+        {m`d_{\text{model}}=4`}.
+      </p>
+      <p>
+        Then here’s what this lookup could look like. Doing this for all of
+        our tokens at once, and arranging them as the columns of a matrix,{" "}
+        {m`E`}, it would look like this (taking columns 4, 2, and 1):
       </p>
       <Tex
         display
