@@ -39,6 +39,13 @@ function glueTail(html: string): string {
   return `${html.slice(0, start)}<span class="math-tail">${html.slice(start, -end.length)}\u2060</span>${end}`;
 }
 
+/** Which of a formula's two layouts shows: [the wide one, the narrow one]. */
+const NARROW_UNTIL = {
+  phone: ["max-sm:hidden", "sm:hidden"],
+  margin: ["max-lg:hidden", "lg:hidden"],
+  "wide-margin": ["max-xl:hidden", "xl:hidden"],
+} as const;
+
 /**
  * A formula, inline by default or displayed on its own line.
  *
@@ -46,6 +53,8 @@ function glueTail(html: string): string {
  * of the same formula, broken over several lines, in `narrow`: it replaces
  * the first one on phones, or with `narrowUntil="margin"` on every screen too
  * small for the margin column that a wide formula would otherwise run into.
+ * A formula that runs far into the margin waits for a wide one
+ * (`narrowUntil="wide-margin"`), so it never reaches the edge of the screen.
  */
 export function Tex({
   tex,
@@ -56,14 +65,13 @@ export function Tex({
   tex: string;
   display?: boolean;
   narrow?: string;
-  narrowUntil?: "phone" | "margin";
+  narrowUntil?: keyof typeof NARROW_UNTIL;
 }) {
   if (!display) return <span dangerouslySetInnerHTML={{ __html: glueTail(texToHtml(tex)) }} />;
   const html = { __html: texToHtml(tex, true) };
   if (!narrow) return <div className="math-block" dangerouslySetInnerHTML={html} />;
 
-  const [wide, small] =
-    narrowUntil === "phone" ? ["max-sm:hidden", "sm:hidden"] : ["max-lg:hidden", "lg:hidden"];
+  const [wide, small] = NARROW_UNTIL[narrowUntil];
   return (
     <>
       <div className={`math-block ${wide}`} dangerouslySetInnerHTML={html} />

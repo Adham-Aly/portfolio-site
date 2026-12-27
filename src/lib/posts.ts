@@ -17,6 +17,13 @@ export const blogDescription =
 // publish a new post.
 export const posts: Post[] = [
   {
+    slug: "transformers",
+    title: "Introduction to Transformers",
+    date: "2026-12-27",
+    excerpt:
+      "Transformers are neural networks whose sole purpose is to predict the next token given an input sequence of tokens.",
+  },
+  {
     slug: "handwritten-digits-in-cpp",
     title: "Recognizing Handwritten Digits from Scratch in C++",
     date: "2026-12-20",
