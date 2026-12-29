@@ -135,7 +135,7 @@ export const resume: Resume = {
         {
           title: "GPT-Style Language Model",
           subtitle: "Text-Generating Transformer",
-          notes: ["C++ (No Libraries)"],
+          notes: ["C++"],
           bullets: [
             "Wrote a decoder-only transformer from scratch, coding every part by hand: matrix operations, embeddings, masked self-attention, feed-forward layers, the optimizer, and the training loop",
             "Trained it on text to predict the next token, and generated new text by sampling one token at a time",
