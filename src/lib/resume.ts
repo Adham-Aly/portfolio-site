@@ -144,10 +144,10 @@ export const resume: Resume = {
         {
           title: "Human-Like Chess Transformer",
           subtitle: "Trained on Real Games by Rating Band",
-          notes: ["Python, PyTorch, Lichess Data"],
+          notes: ["C++, PyTorch, Lichess Data"],
           bullets: [
             "Built and trained a 4.6M-parameter transformer in PyTorch on 10,000 public Lichess games, so it learns how people at a given rating play, mistakes included, instead of weakening a strong engine",
-            "Broke an open-ended goal, human-like play, into a Python pipeline: selecting games by player rating, encoding them as tokens, training the model to predict the next move, and playing its predictions on the board",
+            "Broke an open-ended goal, human-like play, into a C++ pipeline: selecting games by player rating, encoding them as tokens, training the model to predict the next move, and playing its predictions on the board",
           ],
         },
         {
