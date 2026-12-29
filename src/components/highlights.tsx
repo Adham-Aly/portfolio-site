@@ -19,11 +19,11 @@ export function Highlights() {
     <ul className="mt-4 space-y-2.5">
       <Item>
         Built an <Name mark={<EngineMark />}>LLM inference engine</Name> from scratch in C++ that
-        runs local models on a Mac’s GPU, with no ML framework underneath.
+        runs local models on a Mac’s GPU.
       </Item>
       <Item>
         Wrote a <Name mark={<LanguageModelMark />}>GPT-style language model</Name> from scratch in
-        C++, coding every part by hand, including backpropagation and the training loop.
+        C++.
       </Item>
       <Item>
         Built and trained a <Name mark={<ChessMark />}>human-like chess transformer</Name> in

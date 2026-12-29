@@ -124,10 +124,11 @@ export const resume: Resume = {
         {
           title: "LLM Inference Engine",
           subtitle: "Runs Local Models on the GPU",
-          notes: ["C++, Metal, Metal Shading Language, GGUF"],
+          notes: ["C++, PyTorch, GGUF"],
           bullets: [
-            "Built an inference engine from scratch in C++ that brings up language models on a Mac’s GPU: it reads a GGUF file, loads the weights, and runs the forward pass through Apple’s Metal API, with no ML framework underneath",
-            "Wrote GPU compute kernels in Metal Shading Language for the operations in the forward pass, including matrix multiplication, activations, and softmax, and used the engine to run local models",
+            "Built an inference engine from scratch in C++ that runs local language models on a Mac’s GPU, designed around a paged KV cache, batching, and chunked prefill",
+            "Implemented a paged KV cache that stores keys and values in fixed-size pages, allocated as each sequence grows",
+            "Added batching to run several sequences per forward pass, and chunked prefill to split up long prompts",
             "Now optimizing performance, profiling the forward pass to find and remove bottlenecks",
           ],
         },
@@ -136,7 +137,7 @@ export const resume: Resume = {
           subtitle: "Text-Generating Transformer",
           notes: ["C++ (No Libraries)"],
           bullets: [
-            "Wrote a decoder-only transformer from scratch, coding every part by hand: matrix operations, embeddings, masked self-attention, feed-forward layers, backpropagation, the optimizer, and the training loop",
+            "Wrote a decoder-only transformer from scratch, coding every part by hand: matrix operations, embeddings, masked self-attention, feed-forward layers, the optimizer, and the training loop",
             "Trained it on text to predict the next token, and generated new text by sampling one token at a time",
           ],
         },
