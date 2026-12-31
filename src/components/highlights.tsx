@@ -22,8 +22,11 @@ export function Highlights() {
         runs local models on a Mac’s GPU.
       </Item>
       <Item>
-        Wrote a <Name mark={<LanguageModelMark />}>GPT-style language model</Name> from scratch in
-        C++.
+        Wrote a{" "}
+        <Name mark={<LanguageModelMark />} href="https://github.com/Adham-Aly/jippity">
+          GPT-style language model
+        </Name>{" "}
+        from scratch in C++.
       </Item>
       <Item>
         Built and trained a <Name mark={<ChessMark />}>human-like chess transformer</Name> in

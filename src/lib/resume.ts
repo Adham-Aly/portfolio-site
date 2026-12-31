@@ -134,6 +134,7 @@ export const resume: Resume = {
         },
         {
           title: "GPT-Style Language Model",
+          href: "https://github.com/Adham-Aly/jippity",
           subtitle: "Text-Generating Transformer",
           notes: ["C++"],
           bullets: [
